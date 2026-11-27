@@ -347,6 +347,34 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
   .act{ min-width:70px; font-size:14px; }
 }
 
+/* Entrenar conteo */
+.tr-cfg{ display:grid; gap:12px; }
+.tr-cfg .row{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; }
+.tr-cfg .seg{ flex-wrap:wrap; }
+.tr-answer{ display:grid; gap:10px; justify-items:center; text-align:center; }
+.stepper{ display:flex; align-items:center; gap:8px; }
+.stepper button{ width:52px; height:52px; border-radius:14px; border:1px solid var(--line); background:var(--surface2); font-size:24px; font-weight:700; color:var(--ink); }
+.stepper input{ width:110px; height:52px; text-align:center; font-family:"Young Serif", Georgia, serif; font-size:28px; }
+.tr-res{ padding:12px 14px; border-radius:12px; font-weight:600; }
+.tr-res.ok{ background:var(--cD); color:var(--cell-ink); } .tr-res.bad{ background:var(--cR); color:var(--cell-ink); }
+.brk{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px; }
+.brk .it{ display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; font-weight:700; }
+.brk .mcard{ margin-left:0; }
+.pos{ color:var(--green); } .neg{ color:var(--red-ink); } .zer{ color:var(--muted); }
+
+/* Examen */
+.ex-table{ display:grid; justify-items:center; gap:12px; text-align:center; min-height:300px; align-content:center; }
+.ex-table .zone-label{ font-size:14px; }
+.tbar{ height:8px; border-radius:4px; background:rgba(255,255,255,.15); overflow:hidden; width:100%; max-width:360px; }
+.tbar i{ display:block; height:100%; background:var(--gold); }
+.tbar.low i{ background:#E0574C; }
+.ex-tc{ display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(201,166,74,.3); color:var(--felt-ink); font-weight:700; }
+.ex-fb{ max-width:46ch; color:var(--felt-ink); font-size:15px; }
+.ex-fb b.ok{ color:#A6EBC0; } .ex-fb b.bad{ color:#F7AEA6; }
+.weak{ display:grid; grid-template-columns:1fr auto; gap:2px 12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+.weak .v{ text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+.weak .d{ grid-column:1/-1; color:var(--muted); font-size:13px; }
+
 /* Conteo discreto */
 .ct-wrap{ max-width:460px; margin:0 auto; background:#0A0E0C; color:#6F7A74; border-radius:22px; padding:18px; border:1px solid #1A221E; }
 .ct-screen{ display:flex; justify-content:space-between; align-items:flex-end; padding:6px 6px 14px; user-select:none; -webkit-user-select:none; touch-action:none; cursor:pointer; }
@@ -408,6 +436,8 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
       <a class="tab" role="tab" data-tab="conteo" href="#conteo">Conteo</a>
       <a class="tab" role="tab" data-tab="jbj" href="#jbj">Jugar BJ</a>
       <a class="tab" role="tab" data-tab="jru" href="#jru">Jugar ruleta</a>
+      <a class="tab" role="tab" data-tab="ent" href="#ent">Entrenar conteo</a>
+      <a class="tab" role="tab" data-tab="exam" href="#exam">Examen</a>
     </nav>
   </header>
 
@@ -589,6 +619,31 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
     </div>
   </section>
 
+  <!-- ============ ENTRENAR CONTEO ============ -->
+  <section data-view="ent" hidden>
+    <div class="panel" id="trCfg"></div>
+    <div class="felt" style="margin-top:14px">
+      <div class="sim-dealer" id="trDealer"></div>
+      <div class="sim-seats" id="trSeats"></div>
+    </div>
+    <div class="sim-bar" id="trBar"></div>
+    <div class="ru-layout">
+      <div class="panel" id="trStats"></div>
+      <div class="panel" id="trHelp"></div>
+    </div>
+  </section>
+
+  <!-- ============ EXAMEN DE ESTRATEGIA ============ -->
+  <section data-view="exam" hidden>
+    <div class="panel" id="exCfg"></div>
+    <div class="felt" style="margin-top:14px"><div class="ex-table" id="exTable"></div></div>
+    <div class="sim-bar" id="exBar"></div>
+    <div class="ru-layout">
+      <div class="panel" id="exWeak"></div>
+      <div class="panel" id="exStats"></div>
+    </div>
+  </section>
+
   <footer>Herramienta recreativa y educativa. Ningún sistema vence la ventaja de la casa a largo plazo: juega solo con dinero que estés dispuesto a perder y fija un límite antes de sentarte.</footer>
 </div>
 
@@ -639,7 +694,7 @@ async function loadRemote(){
 /* ---------- Routing ---------- */
 function route(){
   const h=location.hash.slice(1);
-  const v=['ruleta','conteo','jbj','jru'].includes(h)?h:'blackjack';
+  const v=['ruleta','conteo','jbj','jru','ent','exam'].includes(h)?h:'blackjack';
   document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===v)));
 }
@@ -2007,7 +2062,290 @@ function initSR(){
   renderSR();
 }
 
-route(); initBJ(); initRU(); initCount(); initSB(); initSR(); loadRemote();
+
+/* =================== ENTRENAR CONTEO =================== */
+const sgn=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
+const TR_SPEED={lenta:1000,media:600,rapida:300,todas:0};
+const tr={decks:store.get('tr_decks',6),seats:store.get('tr_seats',5),speed:store.get('tr_speed','media'),scope:store.get('tr_scope','ronda'),askTC:store.get('tr_tc',false),clear:store.get('tr_clear',false),
+  shoe:[],dealt:0,cut:0,rcShoe:0,phase:'idle',seq:[],pos:0,dealer:[],hand:[],hole:true,roundRC:0,t0:0,res:null,msg:'',
+  stats:store.get('tr_stats',{n:0,ok:0,streak:0,best:0,time:0}),log:store.get('tr_log',[])};
+function saveTR(){ ['decks','seats','speed','scope','clear','stats','log'].forEach(k=>store.set('tr_'+k,tr[k])); store.set('tr_tc',tr.askTC); }
+function trShuffle(){
+  const a=[]; for(let d=0;d<tr.decks;d++) for(const s of SB_SUITS) for(const r of FACE) a.push({r,s});
+  for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; }
+  tr.shoe=a; tr.dealt=0; tr.rcShoe=0; tr.cut=Math.floor(a.length*0.75);
+  tr.msg=`Zapato nuevo de ${tr.decks} ${tr.decks===1?'mazo':'mazos'}: el conteo acumulado empieza en 0.`;
+}
+const trDecksLeft=()=>Math.max(0.25,(tr.decks*52-tr.dealt)/52);
+function trStart(){
+  if(tr.phase==='dealing') return;
+  tr.msg='';
+  if(!tr.shoe.length||tr.dealt>=tr.cut||tr.shoe.length<tr.seats*6+10) trShuffle();
+  const draw=()=>{ tr.dealt++; return tr.shoe.pop(); };
+  const n=tr.seats, hands=Array.from({length:n},()=>[]), dealer=[], seq=[];
+  for(let k=0;k<2;k++){ for(let i=0;i<n;i++){ const c=draw(); hands[i].push(c); seq.push({s:i,c}); } const c=draw(); dealer.push(c); seq.push({s:-1,c,hole:k===1}); }
+  for(let i=0;i<n;i++){ let t=sbEval(hands[i]).total; while(hands[i].length<5&&(t<12||(t<17&&rnd(2)===0))){ const c=draw(); hands[i].push(c); seq.push({s:i,c}); t=sbEval(hands[i]).total; } }
+  seq.push({reveal:true});
+  let dt=sbEval(dealer).total; while(dt<17){ const c=draw(); dealer.push(c); seq.push({s:-1,c}); dt=sbEval(dealer).total; }
+  tr.seq=seq; tr.pos=0; tr.dealer=[]; tr.hand=Array.from({length:n},()=>[]); tr.hole=true; tr.res=null; tr.phase='dealing';
+  tr.roundRC=seq.filter(e=>e.c).reduce((t,e)=>t+HL(sRank(e.c)),0);
+  tr.all=seq.filter(e=>e.c).map(e=>e.c);
+  if(tr.speed==='todas'){ seq.forEach(trApply); trDone(); } else trTick();
+  renderTR();
+}
+function trApply(e){ if(e.reveal){ tr.hole=false; return; } if(e.s<0) tr.dealer.push(e.c); else tr.hand[e.s].push(e.c); }
+function trTick(){
+  if(tr.phase!=='dealing') return;
+  if(tr.pos>=tr.seq.length){ trDone(); renderTR(); return; }
+  trApply(tr.seq[tr.pos++]); renderTRTable();
+  setTimeout(trTick,TR_SPEED[tr.speed]);
+}
+function trDone(){
+  tr.rcShoe+=tr.roundRC; tr.phase='answer'; tr.t0=Date.now();
+  if(tr.clear){ tr.hand=tr.hand.map(()=>[]); tr.dealer=[]; }
+  setTimeout(()=>{ const i=document.getElementById('trAns'); if(i) i.focus(); },50);
+}
+function trCheck(){
+  const ans=+$('#trAns').value, want=tr.scope==='ronda'?tr.roundRC:tr.rcShoe;
+  if($('#trAns').value===''){ $('#trAns').focus(); return; }
+  let ok=ans===want, tcOk=true, tc=tr.rcShoe/trDecksLeft();
+  if(tr.askTC&&tr.scope==='zapato'){ const t=+$('#trTC').value; tcOk=$('#trTC').value!==''&&Math.abs(t-tc)<=0.5; }
+  const secs=(Date.now()-tr.t0)/1000, both=ok&&tcOk;
+  const S=tr.stats; S.n++; if(both){ S.ok++; S.streak++; S.best=Math.max(S.best,S.streak); } else S.streak=0; S.time+=secs;
+  tr.log.unshift({ok:both,ans,want,cards:tr.all.length,secs:+secs.toFixed(1)}); tr.log=tr.log.slice(0,15);
+  tr.res={ok,tcOk,ans,want,tc,secs}; tr.phase='result'; saveTR(); renderTR();
+}
+function renderTRTable(){
+  const dt=sbEval(tr.dealer).total;
+  $('#trDealer').innerHTML=`<span class="zone-label">Crupier${!tr.hole&&tr.dealer.length?`: ${dt>21?'se pasó':dt}`:''}</span><div class="mcards dcards">${tr.dealer.length?tr.dealer.map((c,i)=>mcard(c,i===1&&tr.hole)).join(''):'<div class="mcard back" style="opacity:.25"></div>'}</div>${tr.msg?`<span class="small" style="color:var(--felt-muted)">${tr.msg}</span>`:''}`;
+  $('#trSeats').innerHTML=Array.from({length:tr.seats},(_,i)=>{ const h=tr.hand[i]||[]; const t=h.length?sbEval(h).total:0;
+    return `<div class="seat" style="min-height:90px"><div class="sh"><b>Puesto ${i+1}</b>${h.length>1?`<span>${t>21?'se pasó':t}</span>`:''}</div><div class="mcards">${h.map(c=>mcard(c)).join('')}</div></div>`; }).join('');
+}
+function renderTR(){
+  const seg=(key,opts,lab)=>`<div class="row"><span>${lab}</span><div class="seg" role="group" aria-label="${lab}">${opts.map(([v,l])=>`<button data-tr="${key}" data-v="${v}" aria-pressed="${String(tr[key])===String(v)}">${l}</button>`).join('')}</div></div>`;
+  $('#trCfg').innerHTML=`<h2>Entrenar conteo</h2><p class="muted small" style="margin-bottom:12px">Se reparte una ronda al azar como en una mesa real: dos cartas a cada puesto, el crupier, los pedidos de cada jugador y la mano del crupier. Al final escribes el conteo Hi-Lo y te digo si acertaste.</p>
+  <div class="tr-cfg">
+    ${seg('decks',[[1,'1'],[2,'2'],[4,'4'],[6,'6'],[8,'8']],'Mazos en el zapato')}
+    ${seg('seats',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']],'Puestos ocupados')}
+    ${seg('speed',[['lenta','Lenta'],['media','Media'],['rapida','Rápida'],['todas','Todas juntas']],'Velocidad')}
+    ${seg('scope',[['ronda','Solo esta ronda'],['zapato','Acumulado del zapato']],'Qué conteo te pido')}
+    ${tr.scope==='zapato'?`<label class="switch"><span>Pedir también el conteo real</span><input type="checkbox" id="trAskTC"${tr.askTC?' checked':''}></label>`:''}
+    <label class="switch"><span>Retirar las cartas al terminar (para contar de memoria)</span><input type="checkbox" id="trClear"${tr.clear?' checked':''}></label>
+  </div>
+  <p class="muted small" style="margin-top:10px">Cartas usadas del zapato: ${tr.dealt} de ${tr.decks*52}. Quedan ≈ ${num(trDecksLeft(),1)} mazos. <button class="btn" id="trShuf" style="margin-left:6px">Barajar zapato</button></p>`;
+  renderTRTable();
+  const bar=$('#trBar');
+  if(tr.phase==='idle') bar.innerHTML=`<div class="acts"><button class="act primary" id="trGo">Iniciar</button></div>`;
+  else if(tr.phase==='dealing') bar.innerHTML=`<div class="advice" style="text-align:center"><span class="big">Cuenta…</span><span class="small">Repartiendo ${tr.seq.filter(e=>e.c).length} cartas</span></div>`;
+  else if(tr.phase==='answer'){
+    bar.innerHTML=`<div class="tr-answer"><span><b>¿Cuál es el conteo ${tr.scope==='ronda'?'de esta ronda':'acumulado del zapato'}?</b></span>
+      <div class="stepper"><button data-step="-1" data-for="trAns" aria-label="Restar 1">−</button><input type="number" id="trAns" inputmode="numeric" step="1" aria-label="Tu conteo"><button data-step="1" data-for="trAns" aria-label="Sumar 1">+</button></div>
+      ${tr.askTC&&tr.scope==='zapato'?`<span class="small">Conteo real (conteo ÷ mazos que quedan, ≈ ${num(trDecksLeft(),1)})</span><div class="stepper"><button data-step="-0.5" data-for="trTC" aria-label="Restar">−</button><input type="number" id="trTC" inputmode="decimal" step="0.5" aria-label="Conteo real"><button data-step="0.5" data-for="trTC" aria-label="Sumar">+</button></div>`:''}
+      <div class="acts" style="width:100%"><button class="act primary" id="trOk">Verificar</button></div></div>`;
+  } else {
+    const r=tr.res, all=r.ok&&r.tcOk;
+    bar.innerHTML=`<div class="tr-answer"><div class="tr-res ${all?'ok':'bad'}">${all?`¡Correcto! El conteo es ${sgn(r.want)}.`:`${r.ok?'El conteo estaba bien':`Respondiste ${sgn(r.ans)}; el conteo correcto es ${sgn(r.want)}`}.${tr.askTC&&tr.scope==='zapato'?(r.tcOk?' El conteo real también.':` El conteo real era ${num(r.tc,1)}.`):''}`}<br><span style="font-weight:400">${tr.all.length} cartas en ${num(r.secs,1)} segundos de respuesta.${tr.scope==='zapato'?` Esta ronda sumó ${sgn(tr.roundRC)}.`:''}</span></div>
+      ${all?'':`<div><span class="small">Así se cuenta cada carta:</span><div class="brk">${tr.all.map(c=>{ const v=HL(sRank(c)); return `<span class="it">${mcard(c)}<span class="${v>0?'pos':v<0?'neg':'zer'}">${v>0?'+1':v<0?'−1':'0'}</span></span>`; }).join('')}</div></div>`}
+      <div class="acts" style="width:100%"><button class="act primary" id="trGo">Siguiente ronda</button></div></div>`;
+  }
+  const S=tr.stats;
+  $('#trStats').innerHTML=`<h2>Tu progreso</h2><div class="kv">
+    <span>Rondas</span><span class="v">${S.n}</span>
+    <span>Aciertos</span><span class="v">${S.n?`${S.ok} (${pct(S.ok/S.n,0)})`:'—'}</span>
+    <span>Racha actual</span><span class="v">${S.streak}</span>
+    <span>Mejor racha</span><span class="v">${S.best}</span>
+    <span>Tiempo promedio de respuesta</span><span class="v">${S.n?num(S.time/S.n,1)+' s':'—'}</span></div>
+    ${tr.log.length?`<h3>Últimas rondas</h3><table class="obs"><thead><tr><th>Resultado</th><th style="text-align:right">Tú / correcto</th><th style="text-align:right">Cartas</th></tr></thead><tbody>${tr.log.slice(0,8).map(x=>`<tr><td class="${x.ok?'pos':'neg'}">${x.ok?'Acierto':'Error'}</td><td class="n">${sgn(x.ans)} / ${sgn(x.want)}</td><td class="n">${x.cards}</td></tr>`).join('')}</tbody></table>`:''}
+    <div class="btns"><button class="btn" id="trResetStats">Reiniciar progreso</button></div>`;
+  $('#trHelp').innerHTML=`<h2>Cómo contar (Hi-Lo)</h2>
+    <p class="small">Cartas de 2 a 6 suman <b class="pos">+1</b>. De 7 a 9 valen <b>0</b>. Los 10, J, Q, K y ases restan <b class="neg">−1</b>.</p>
+    <p class="small" style="margin-top:8px">Truco: cuenta por parejas. Una carta alta con una baja se cancelan, así que solo sumas las que sobran. Un mazo completo siempre termina en 0.</p>
+    <p class="small" style="margin-top:8px">Meta para jugar en un casino: acertar más del 95 % con 7 puestos a velocidad rápida y llevar el acumulado de todo el zapato.</p>`;
+}
+function initTR(){
+  $('#trCfg').addEventListener('click',e=>{
+    const b=e.target.closest('[data-tr]');
+    if(b){ if(tr.phase==='dealing')return; const k=b.dataset.tr, v=b.dataset.v; tr[k]=(k==='decks'||k==='seats')?+v:v; if(k==='decks'){ tr.shoe=[]; tr.dealt=0; tr.rcShoe=0; tr.msg=''; } saveTR(); renderTR(); return; }
+    if(e.target.id==='trShuf'){ if(tr.phase==='dealing')return; trShuffle(); tr.phase='idle'; renderTR(); }
+  });
+  $('#trCfg').addEventListener('change',e=>{ if(e.target.id==='trAskTC') tr.askTC=e.target.checked; if(e.target.id==='trClear') tr.clear=e.target.checked; saveTR(); renderTR(); });
+  $('#trBar').addEventListener('click',e=>{
+    if(e.target.id==='trGo') return trStart();
+    if(e.target.id==='trOk') return trCheck();
+    const st=e.target.closest('[data-step]'); if(st){ const i=$('#'+st.dataset.for); i.value=String((+i.value||0)+(+st.dataset.step)); }
+  });
+  $('#trBar').addEventListener('keydown',e=>{ if(e.key==='Enter'&&tr.phase==='answer') trCheck(); });
+  $('#trStats').addEventListener('click',e=>{ if(e.target.id==='trResetStats'&&confirm('¿Reiniciar tu progreso de entrenamiento?')){ tr.stats={n:0,ok:0,streak:0,best:0,time:0}; tr.log=[]; saveTR(); renderTR(); } });
+  renderTR();
+}
+
+
+/* =================== EXAMEN DE ESTRATEGIA BÁSICA =================== */
+const ex={limit:store.get('ex_limit',8),len:store.get('ex_len',20),cat:store.get('ex_cat','todas'),count:store.get('ex_count',false),
+  phase:'idle',i:0,q:null,t0:0,timer:null,left:0,res:[],errMode:false,
+  stats:store.get('ex_stats',{n:0,ok:0,time:0,exams:0,best:0}),weak:store.get('ex_weak',{})};
+function saveEX(){ ['limit','len','cat','count','stats','weak'].forEach(k=>store.set('ex_'+k,ex[k])); }
+const EX_UP=['2','3','4','5','6','7','8','9','10','10','10','10','A'];
+const EX_DEV=[['hard',16,'10'],['hard',15,'10'],['pairs','10','5'],['pairs','10','6'],['hard',10,'10'],['hard',12,'3'],['hard',12,'2'],['hard',11,'A'],['hard',9,'2'],['hard',10,'A'],['hard',9,'7'],['hard',16,'9'],['hard',13,'2'],['hard',12,'4'],['hard',12,'5'],['hard',12,'6'],['hard',13,'3']];
+const exCard=r=>({r:r==='10'?['10','J','Q','K'][rnd(4)]:r,s:SB_SUITS[rnd(4)]});
+function exHand(table,key){
+  if(table==='pairs') return [key,key];
+  if(table==='soft') return ['A',String(key)];
+  const t=+key;
+  for(let k=0;k<200;k++){ const a=2+rnd(9), b=t-a; if(b>=2&&b<=10&&a!==b) return [String(a),String(b)]; }
+  return t===4?['2','2']:['2',String(t-2)];
+}
+function exSolve(ranks,d,tc){
+  const h=evalHand(ranks), col=COLS.indexOf(d);
+  let table,key,code;
+  if(ranks[0]===ranks[1]){ table='pairs'; key=ranks[0]; code=rowOf(PAIRS,PAIRS_H17,key)[col]; }
+  else if(h.soft){ table='soft'; key=h.total-11; code=rowOf(SOFT,SOFT_H17,key)[col]; }
+  else { table='hard'; key=Math.min(18,Math.max(8,h.total)); code=rowOf(HARD,HARD_H17,key)[col]; }
+  const map={H:'H',S:'S',P:'P',D:'D',X:'D',U:bj.surr?'R':'H',V:bj.surr?'R':'S',W:bj.surr?'R':'P'};
+  const base=map[code]; let main=base, dev=null;
+  if(tc!==null){ dev=devCore({state:'ok',h,two:true,table,key,main:base,dealer:d},tc); if(dev) main=dev; }
+  return {main,base,dev:!!dev,h};
+}
+function exLabel(ranks){
+  const h=evalHand(ranks);
+  if(ranks[0]===ranks[1]) return `Par de ${ranks[0]==='A'?'ases':ranks[0]}`;
+  if(h.soft) return `A,${ranks[0]==='A'?ranks[1]:ranks[0]} (${h.total} blando)`;
+  return `${h.total} duro`;
+}
+function exTip(ranks,d){
+  const h=evalHand(ranks), t=h.total, dv=d==='A'?11:+d, weak=dv>=2&&dv<=6;
+  if(ranks[0]===ranks[1]){
+    const r=ranks[0];
+    if(r==='A'||r==='8') return 'Siempre divide ases y ochos.';
+    if(r==='10') return 'Nunca dividas dieces: 20 es casi imbatible.';
+    if(r==='5') return 'Un par de 5 se juega como 10 duro: dobla contra 2 a 9.';
+    if(r==='9') return '9,9 se divide contra 2 a 6 y contra 8 y 9; te plantas contra 7, 10 y A.';
+    if(r==='7') return '7,7 se divide contra 2 a 7.';
+    if(r==='6') return '6,6 se divide contra 2 a 6.';
+    if(r==='4') return '4,4 se divide solo contra 5 y 6.';
+    return '2,2 y 3,3 se dividen contra 2 a 7.';
+  }
+  if(h.soft){
+    if(t>=19) return 'A,8 y A,9 se plantan (con A,8 contra 6 se dobla si el crupier pide con 17 blando).';
+    if(t===18) return 'A,7 dobla contra 3 a 6, se planta contra 2, 7 y 8, y pide contra 9, 10 y A.';
+    return 'De A,2 a A,6 se dobla contra las cartas débiles del crupier (más amplio cuanto mayor es tu mano: A,6 contra 3 a 6); si no, pides.';
+  }
+  if(t>=17) return 'Con 17 duro o más siempre te plantas.';
+  if(t>=13) return weak?'Con 13 a 16 contra 2 a 6 te plantas: el crupier se pasa mucho.':'Con 13 a 16 contra 7 o más pides'+(bj.surr?' (16 contra 9, 10 y A y 15 contra 10 se rinden).':'.');
+  if(t===12) return '12 se planta solo contra 4, 5 y 6; contra el resto pides.';
+  if(t===11) return '11 se dobla contra todo'+(bj.h17?'.':', salvo contra el as, donde pides.');
+  if(t===10) return '10 se dobla contra 2 a 9.';
+  if(t===9) return '9 se dobla contra 3 a 6.';
+  return 'Con 8 o menos siempre pides.';
+}
+function exKey(ranks,d){ const h=evalHand(ranks); const k=ranks[0]===ranks[1]?'p'+ranks[0]:h.soft?'s'+h.total:'h'+h.total; return k+'|'+d; }
+function exNew(){
+  let table,key,d;
+  const weakKeys=Object.entries(ex.weak).filter(([,v])=>v.w>0).map(([k])=>k);
+  if(ex.errMode&&weakKeys.length){
+    const kk=weakKeys[rnd(weakKeys.length)]; const [hk,dd]=kk.split('|'); d=dd;
+    table=hk[0]==='p'?'pairs':hk[0]==='s'?'soft':'hard'; key=table==='pairs'?hk.slice(1):table==='soft'?+hk.slice(1)-11:+hk.slice(1);
+  } else if(ex.count&&rnd(10)<4){
+    const x=EX_DEV[rnd(EX_DEV.length)]; table=x[0]; key=x[1]; d=x[2];
+  } else {
+    const cats=ex.cat==='todas'?['hard','hard','hard','soft','pairs']:[ex.cat];
+    table=cats[rnd(cats.length)]; d=EX_UP[rnd(13)];
+    if(table==='pairs') key=['2','3','4','5','6','7','8','9','10','A'][rnd(10)];
+    else if(table==='soft') key=2+rnd(8);
+    else key=5+rnd(13);
+  }
+  const ranks=exHand(table,key);
+  const tc=ex.count?[-3,-2,-1,0,0,1,1,2,3,4,5,6][rnd(12)]:null;
+  ex.q={ranks,cards:ranks.map(exCard),d,dcard:exCard(d),tc,sol:exSolve(ranks,d,tc),ans:null};
+  ex.phase='q'; ex.t0=Date.now(); ex.left=ex.limit;
+  clearInterval(ex.timer);
+  if(ex.limit>0) ex.timer=setInterval(()=>{ ex.left=ex.limit-(Date.now()-ex.t0)/1000; if(ex.left<=0){ exAnswer(null); } else exTimerBar(); },100);
+  renderEX();
+}
+function exTimerBar(){ const b=document.querySelector('#exTable .tbar'); if(!b)return; const f=Math.max(0,ex.left/ex.limit); b.firstChild.style.width=(f*100)+'%'; b.classList.toggle('low',f<0.3); }
+function exAnswer(a){
+  if(ex.phase!=='q') return;
+  clearInterval(ex.timer);
+  const q=ex.q, secs=(Date.now()-ex.t0)/1000, ok=a===q.sol.main;
+  q.ans=a; q.ok=ok; q.secs=secs;
+  ex.res.push({label:exLabel(q.ranks),d:q.d,ok,a,sol:q.sol.main,tc:q.tc});
+  const S=ex.stats; S.n++; if(ok) S.ok++; S.time+=Math.min(secs,ex.limit||secs);
+  const key=exKey(q.ranks,q.d)+(q.sol.dev?'|c':'');
+  const w=ex.weak[key]||{n:0,w:0,label:`${exLabel(q.ranks)} contra ${q.d==='A'?'as':q.d}${q.sol.dev?' (con conteo)':''}`,sol:q.sol.main};
+  w.n++; if(!ok) w.w++; w.sol=q.sol.main; ex.weak[key]=w;
+  ex.phase='fb'; saveEX(); renderEX();
+  if(ok) setTimeout(()=>{ if(ex.phase==='fb'&&ex.q===q) exNext(); },1100);
+}
+function exNext(){
+  ex.i++;
+  if(ex.i>=ex.len){ ex.phase='end'; ex.stats.exams++; const sc=ex.res.filter(r=>r.ok).length/ex.res.length; ex.stats.best=Math.max(ex.stats.best,Math.round(sc*100)); saveEX(); renderEX(); return; }
+  exNew();
+}
+function exStart(errMode){ ex.errMode=!!errMode; ex.i=0; ex.res=[]; exNew(); }
+function bigCard(c){ return `<div class="pcard${isRed(c)?' red':''}"><span class="r">${c.r}</span><span class="s">${c.s}</span></div>`; }
+function renderEX(){
+  const seg=(key,opts,lab)=>`<div class="row"><span>${lab}</span><div class="seg" role="group" aria-label="${lab}">${opts.map(([v,l])=>`<button data-ex="${key}" data-v="${v}" aria-pressed="${String(ex[key])===String(v)}">${l}</button>`).join('')}</div></div>`;
+  $('#exCfg').innerHTML=`<h2>Examen de estrategia básica</h2><p class="muted small" style="margin-bottom:12px">Te muestro tus dos cartas y la del crupier; respondes la jugada antes de que se acabe el tiempo. Usa las reglas de la pestaña Blackjack (crupier ${bj.h17?'pide':'se planta'} con 17 blando, ${bj.surr?'con':'sin'} rendición).</p>
+  <div class="tr-cfg">
+    ${seg('limit',[[4,'4 s'],[8,'8 s'],[15,'15 s'],[0,'Sin límite']],'Tiempo por mano')}
+    ${seg('len',[[10,'10'],[20,'20'],[50,'50']],'Preguntas')}
+    ${seg('cat',[['todas','Todas'],['hard','Duras'],['soft','Blandas'],['pairs','Pares']],'Tipo de mano')}
+    <label class="switch"><span>Incluir ajustes por conteo (te doy un conteo real)</span><input type="checkbox" id="exCount"${ex.count?' checked':''}></label>
+  </div>`;
+  const T=$('#exTable'), bar=$('#exBar'), q=ex.q;
+  const btns=(dis)=>{ const L=[['H','Pedir'],['S','Plantarse'],['D','Doblar'],['P','Dividir']]; if(bj.surr) L.push(['R','Rendirse']);
+    return `<div class="acts">${L.map(([k,l])=>{ let cls='act'; if(ex.phase==='fb'){ if(k===q.sol.main) cls+=' rec'; } return `<button class="${cls}" data-exa="${k}"${dis?' disabled':''}>${l}</button>`; }).join('')}</div>`; };
+  if(ex.phase==='idle'){
+    T.innerHTML=`<span class="zone-label">Pon a prueba tu estrategia</span><p class="ex-fb">Cada respuesta cuenta para tu lista de combinaciones difíciles. Con el modo de errores repasas solo las que más fallas.</p>`;
+    bar.innerHTML=`<div class="acts"><button class="act primary" id="exGo">Iniciar examen</button>${Object.values(ex.weak).some(v=>v.w>0)?'<button class="act" id="exErr">Practicar mis errores</button>':''}</div>`;
+  } else if(ex.phase==='q'||ex.phase==='fb'){
+    const fb=ex.phase==='fb';
+    let msg='';
+    if(fb){
+      const sol=ACT[q.sol.main].name;
+      msg=q.ok?`<b class="ok">Correcto.</b> ${sol}.`:(q.ans===null?`<b class="bad">Se acabó el tiempo.</b> Lo correcto era ${sol.toLowerCase()}.`:`<b class="bad">Incorrecto.</b> Respondiste ${ACT[q.ans].name.toLowerCase()}; lo correcto era ${sol.toLowerCase()}.`);
+      msg+=' '+(q.sol.dev?`Ajuste por conteo: con conteo real ${q.tc>0?'+':''}${q.tc}, la tabla básica (${ACT[q.sol.base].name.toLowerCase()}) cambia.`:exTip(q.ranks,q.d));
+    }
+    T.innerHTML=`<span class="zone-label">Pregunta ${ex.i+1} de ${ex.len}${ex.errMode?' (tus errores)':''}</span>
+      ${q.tc!==null?`<span class="ex-tc">Conteo real ${q.tc>0?'+':''}${q.tc}</span>`:''}
+      <span class="zone-label">Crupier</span><div class="hand">${bigCard(q.dcard)}</div>
+      <span class="zone-label">Tú: ${exLabel(q.ranks)}</span><div class="hand">${q.cards.map(bigCard).join('')}</div>
+      ${ex.limit>0&&!fb?'<div class="tbar"><i style="width:100%"></i></div>':''}
+      ${fb?`<p class="ex-fb">${msg}</p>`:''}`;
+    bar.innerHTML=btns(fb)+(fb&&!q.ok?'<div class="acts"><button class="act primary" id="exNextBtn">Siguiente</button></div>':'');
+  } else {
+    const R=ex.res, ok=R.filter(r=>r.ok).length, wrong=R.filter(r=>!r.ok);
+    T.innerHTML=`<span class="zone-label">Examen terminado</span><span style="font-family:'Young Serif',Georgia,serif;font-size:48px;color:var(--felt-ink)">${ok} de ${R.length}</span>
+      <p class="ex-fb">${ok===R.length?'Perfecto: estás listo para la mesa.':ok/R.length>=0.9?'Muy bien. Repasa las pocas que fallaste.':'Sigue practicando: revisa abajo las combinaciones que más fallas.'}</p>
+      ${wrong.length?`<div class="ex-fb" style="text-align:left">${wrong.map(r=>`${r.label} contra ${r.d==='A'?'as':r.d}: ${ACT[r.sol].name.toLowerCase()}${r.tc!==null?` (conteo ${r.tc>0?'+':''}${r.tc})`:''}`).join('<br>')}</div>`:''}`;
+    bar.innerHTML=`<div class="acts"><button class="act primary" id="exGo">Otro examen</button>${Object.values(ex.weak).some(v=>v.w>0)?'<button class="act" id="exErr">Practicar mis errores</button>':''}</div>`;
+  }
+  const W=Object.values(ex.weak).filter(v=>v.w>0).sort((a,b)=>(b.w/b.n)-(a.w/a.n)||b.w-a.w).slice(0,10);
+  $('#exWeak').innerHTML=`<h2>Lo que más fallas</h2>${W.length?W.map(v=>`<div class="weak"><span><b>${v.label}</b></span><span class="v neg">${v.w} de ${v.n}</span><span class="d">Lo correcto: ${ACT[v.sol].name.toLowerCase()}.</span></div>`).join(''):'<p class="muted">Aún no tienes errores registrados. Haz un examen y aquí aparecerán las combinaciones que más te cuestan.</p>'}`;
+  const S=ex.stats;
+  $('#exStats').innerHTML=`<h2>Tu progreso</h2><div class="kv">
+    <span>Respuestas</span><span class="v">${S.n}</span>
+    <span>Aciertos</span><span class="v">${S.n?pct(S.ok/S.n,0):'—'}</span>
+    <span>Tiempo promedio</span><span class="v">${S.n?num(S.time/S.n,1)+' s':'—'}</span>
+    <span>Exámenes completos</span><span class="v">${S.exams}</span>
+    <span>Mejor nota</span><span class="v">${S.exams?S.best+' %':'—'}</span></div>
+    <p class="muted small" style="margin-top:10px">Meta para la mesa: más del 95 % respondiendo en menos de 4 segundos.</p>
+    <div class="btns"><button class="btn" id="exReset">Reiniciar progreso y errores</button></div>`;
+}
+function initEX(){
+  $('#exCfg').addEventListener('click',e=>{ const b=e.target.closest('[data-ex]'); if(!b||ex.phase==='q')return; const k=b.dataset.ex; ex[k]=(k==='limit'||k==='len')?+b.dataset.v:b.dataset.v; saveEX(); renderEX(); });
+  $('#exCfg').addEventListener('change',e=>{ if(e.target.id==='exCount'){ ex.count=e.target.checked; saveEX(); renderEX(); } });
+  $('#exBar').addEventListener('click',e=>{
+    if(e.target.id==='exGo') return exStart(false);
+    if(e.target.id==='exErr') return exStart(true);
+    if(e.target.id==='exNextBtn') return exNext();
+    const a=e.target.closest('[data-exa]'); if(a&&!a.disabled) exAnswer(a.dataset.exa);
+  });
+  $('#exStats').addEventListener('click',e=>{ if(e.target.id==='exReset'&&confirm('¿Reiniciar tu progreso y la lista de errores?')){ ex.stats={n:0,ok:0,time:0,exams:0,best:0}; ex.weak={}; saveEX(); renderEX(); } });
+  renderEX();
+}
+
+route(); initBJ(); initRU(); initCount(); initSB(); initSR(); initTR(); initEX(); loadRemote();
 })();
 </script>
 </body>
