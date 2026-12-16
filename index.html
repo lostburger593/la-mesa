@@ -455,6 +455,15 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
 .cc-tile .gw{ color:#7FE0A5; } .cc-tile .gl{ color:#F7928A; } .cc-tile .ge{ color:#C8D1CC; }
 .cc-tile:first-child{ outline:2px solid rgba(238,246,241,.5); }
 
+.gear{ width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:20px; line-height:1; flex:none; }
+.gear[hidden]{ display:none; }
+header.top{ align-items:center; }
+.ui-modal{ position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.5); display:flex; align-items:flex-end; justify-content:center; padding:12px; }
+.ui-modal[hidden]{ display:none; }
+.ui-box{ width:100%; max-width:480px; max-height:85vh; overflow:auto; }
+.ui-box .switch{ padding:8px 0; border-bottom:1px solid var(--line); }
+@media (min-width:700px){ .ui-modal{ align-items:center; } }
+
 /* Conteo discreto */
 .ct-wrap{ max-width:460px; margin:0 auto; background:#0A0E0C; color:#6F7A74; border-radius:22px; padding:18px; border:1px solid #1A221E; }
 .ct-screen{ display:flex; justify-content:space-between; align-items:flex-end; padding:6px 6px 14px; user-select:none; -webkit-user-select:none; touch-action:none; cursor:pointer; }
@@ -506,8 +515,8 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>La Mesa</h1>
-      <p>Estrategia matemática para blackjack y probabilidades reales para ruleta. Una guía visual, no una predicción.</p>
+      <h1 id="appTitle">La Mesa</h1>
+      <p id="appSub">Estrategia matemática para blackjack y probabilidades reales para ruleta. Una guía visual, no una predicción.</p>
       <p class="small" id="sync" style="margin-top:6px"></p>
     </div>
     <nav class="tabs" role="tablist" aria-label="Juego">
@@ -520,6 +529,7 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
       <a class="tab" role="tab" data-tab="ent" href="#ent">Entrenar conteo</a>
       <a class="tab" role="tab" data-tab="exam" href="#exam">Examen</a>
     </nav>
+    <button class="gear" id="gearBtn" aria-label="Ajustes de la página" title="Ajustes">⚙</button>
   </header>
 
   <!-- ============ CONTADOR ============ -->
@@ -735,7 +745,15 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
     </div>
   </section>
 
-  <footer>Herramienta recreativa y educativa. Ningún sistema vence la ventaja de la casa a largo plazo: juega solo con dinero que estés dispuesto a perder y fija un límite antes de sentarte.</footer>
+  <div class="ui-modal" id="uiModal" hidden>
+    <div class="ui-box panel" role="dialog" aria-modal="true" aria-labelledby="uiTitle">
+      <h2 id="uiTitle">Ajustes de la página</h2>
+      <div id="uiBody"></div>
+      <div class="btns"><button class="btn primary" id="uiClose">Listo</button></div>
+    </div>
+  </div>
+
+  <footer id="appFoot">Herramienta recreativa y educativa. Ningún sistema vence la ventaja de la casa a largo plazo: juega solo con dinero que estés dispuesto a perder y fija un límite antes de sentarte.</footer>
 </div>
 
 <script>
@@ -806,9 +824,20 @@ async function loadRemote(){
 }
 
 /* ---------- Routing ---------- */
+const UI_TABS=[['cont','Contador'],['blackjack','Blackjack'],['ruleta','Ruleta'],['conteo','Conteo'],['jbj','Jugar BJ'],['jru','Jugar ruleta'],['ent','Entrenar conteo'],['exam','Examen']];
+const ui={hidden:store.get('ui_hidden',[]),gear:store.get('ui_gear',true),plain:store.get('ui_plain',false),name:store.get('ui_name',''),labels:store.get('ui_labels',{})};
+function applyUI(){
+  document.querySelectorAll('.tab').forEach(t=>{ t.hidden=ui.hidden.includes(t.dataset.tab); const def=(UI_TABS.find(([k])=>k===t.dataset.tab)||[])[1]; t.textContent=ui.labels[t.dataset.tab]||def||t.textContent; });
+  const nav=document.querySelector('nav.tabs'); if(nav) nav.hidden=UI_TABS.filter(([k])=>!ui.hidden.includes(k)).length<2;
+  const g=document.getElementById('gearBtn'); if(g) g.hidden=!ui.gear;
+  const t=document.getElementById('appTitle'); if(t) t.textContent=ui.name||'La Mesa';
+  ['appSub','appFoot'].forEach(id=>{ const e=document.getElementById(id); if(e) e.hidden=ui.plain; });
+  document.title=ui.name||'La Mesa: guía de blackjack y ruleta';
+}
 function route(){
   const h=location.hash.slice(1);
-  const v=['ruleta','conteo','jbj','jru','ent','exam','cont'].includes(h)?h:'blackjack';
+  let v=['ruleta','conteo','jbj','jru','ent','exam','cont'].includes(h)?h:'blackjack';
+  if(ui.hidden.includes(v)){ const first=UI_TABS.find(([k])=>!ui.hidden.includes(k)); v=first?first[0]:'cont'; if(location.hash!=='#'+v){ history.replaceState(null,'','#'+v); } }
   document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===v)));
 }
@@ -2686,7 +2715,52 @@ function initCC(){
   renderCC(); renderQK();
 }
 
-route(); initBJ(); initRU(); initCount(); initSB(); initSR(); initTR(); initEX(); initCC(); loadRemote();
+
+/* =================== AJUSTES DE LA PÁGINA =================== */
+function renderUI(){
+  $('#uiBody').innerHTML=`<p class="muted small" style="margin-bottom:8px">Elige qué pestañas se ven en la pantalla principal. Lo oculto sigue guardado; puedes volver a mostrarlo cuando quieras.</p>
+    <h3 style="margin-top:6px">Pestañas visibles</h3>
+    <p class="muted small">Marca las que quieres ver y escribe otro nombre si quieres cambiarlo (vacío deja el original).</p>
+    ${UI_TABS.map(([k,l])=>`<div class="switch" style="gap:10px"><input type="text" data-uilab="${k}" maxlength="20" placeholder="${l}" value="${(ui.labels[k]||'').replace(/"/g,'&quot;')}" aria-label="Nombre de la pestaña ${l}" style="flex:1"><input type="checkbox" data-uitab="${k}"${ui.hidden.includes(k)?'':' checked'} aria-label="Mostrar ${l}"></div>`).join('')}
+    <div class="btns"><button class="btn" data-uipreset="disc">Solo Contador</button><button class="btn" data-uipreset="all">Mostrar todas</button><button class="btn" data-uipreset="reset">Nombres originales</button></div>
+    <h3>Modo discreto</h3>
+    <label class="field"><span>Nombre que se muestra arriba</span><input type="text" id="uiName" maxlength="30" placeholder="La Mesa" value="${ui.name.replace(/"/g,'&quot;')}"></label>
+    <label class="switch"><span>Ocultar la descripción de la página</span><input type="checkbox" id="uiPlain"${ui.plain?' checked':''}></label>
+    <label class="switch"><span>Ocultar el botón de ajustes</span><input type="checkbox" id="uiGear"${ui.gear?'':' checked'}></label>
+    <p class="muted small" style="margin-top:8px">Si ocultas el botón de ajustes, para volver a abrir este panel mantén presionado el título de la página durante 2 segundos.</p>`;
+}
+function openUI(){ renderUI(); $('#uiModal').hidden=false; }
+function saveUI(){ store.set('ui_labels',ui.labels); store.set('ui_hidden',ui.hidden); store.set('ui_gear',ui.gear); store.set('ui_plain',ui.plain); store.set('ui_name',ui.name); applyUI(); route(); renderCCBar(); }
+function initUI(){
+  applyUI(); route();
+  $('#gearBtn').onclick=openUI;
+  $('#uiClose').onclick=()=>{ $('#uiModal').hidden=true; };
+  $('#uiModal').addEventListener('click',e=>{ if(e.target.id==='uiModal') $('#uiModal').hidden=true; });
+  $('#uiBody').addEventListener('change',e=>{
+    const t=e.target;
+    if(t.dataset.uitab){
+      const k=t.dataset.uitab;
+      if(!t.checked){ if(UI_TABS.filter(([x])=>!ui.hidden.includes(x)).length<=1){ t.checked=true; return; } ui.hidden.push(k); }
+      else ui.hidden=ui.hidden.filter(x=>x!==k);
+    }
+    if(t.id==='uiPlain') ui.plain=t.checked;
+    if(t.id==='uiGear') ui.gear=!t.checked;
+    saveUI();
+  });
+  $('#uiBody').addEventListener('input',e=>{ if(e.target.id==='uiName'){ ui.name=e.target.value.trim(); saveUI(); } if(e.target.dataset.uilab){ const v=e.target.value.trim(); if(v) ui.labels[e.target.dataset.uilab]=v; else delete ui.labels[e.target.dataset.uilab]; saveUI(); } });
+  $('#uiBody').addEventListener('click',e=>{
+    const b=e.target.closest('[data-uipreset]'); if(!b) return;
+    if(b.dataset.uipreset==='reset'){ ui.labels={}; saveUI(); renderUI(); return; }
+    ui.hidden=b.dataset.uipreset==='all'?[]:UI_TABS.map(([k])=>k).filter(k=>k!=='cont');
+    saveUI(); renderUI();
+  });
+  const t=$('#appTitle'); let timer=null;
+  const start=()=>{ clearTimeout(timer); timer=setTimeout(openUI,2000); }, stop=()=>clearTimeout(timer);
+  t.addEventListener('pointerdown',start); ['pointerup','pointerleave','pointercancel'].forEach(ev=>t.addEventListener(ev,stop));
+  t.style.userSelect='none'; t.style.webkitUserSelect='none';
+}
+
+route(); initBJ(); initRU(); initCount(); initSB(); initSR(); initTR(); initEX(); initCC(); initUI(); loadRemote();
 if('serviceWorker' in navigator&&location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 })();
 </script>
