@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Mesa: guía de blackjack y ruleta</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#13513D">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="La Mesa">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -375,6 +382,28 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
 .weak .v{ text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
 .weak .d{ grid-column:1/-1; color:var(--muted); font-size:13px; }
 
+/* Contador de mesa */
+.cc{ max-width:520px; margin:0 auto; display:grid; gap:14px; }
+.cc-bal{ text-align:center; color:var(--felt-ink); display:grid; gap:4px; justify-items:center; }
+.cc-bal .big{ font-family:"Young Serif", Georgia, serif; font-size:clamp(52px,15vw,72px); line-height:1; font-variant-numeric:tabular-nums; }
+.cc-bal .chg{ font-size:18px; font-weight:700; }
+.cc-bal .chg.up{ color:#A6EBC0; } .cc-bal .chg.down{ color:#F7AEA6; }
+.cc-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.cc-stats div{ background:rgba(0,0,0,.18); border-radius:10px; padding:8px 4px; text-align:center; color:var(--felt-ink); }
+.cc-stats b{ display:block; font-family:"Young Serif", Georgia, serif; font-weight:400; font-size:22px; font-variant-numeric:tabular-nums; }
+.cc-stats span{ font-size:12px; color:var(--felt-muted); }
+.cc-bet{ display:grid; gap:8px; justify-items:center; }
+.cc-bet .amt{ display:flex; align-items:center; gap:8px; }
+.cc-bet input{ width:120px; height:48px; text-align:center; font-family:"Young Serif", Georgia, serif; font-size:26px; background:rgba(0,0,0,.22); color:var(--felt-ink); border-color:rgba(238,246,241,.35); }
+.cc-res{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.cc-res .rb{ min-height:64px; font-size:17px; }
+.cc-res .rb.full{ grid-column:1/-1; }
+.cc-other{ display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; }
+.cc-other input{ width:110px; background:rgba(0,0,0,.22); color:var(--felt-ink); border-color:rgba(238,246,241,.35); }
+.cc-hist{ display:grid; gap:0; }
+.cc-hist .r{ display:grid; grid-template-columns:32px 1fr auto auto; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:14.5px; font-variant-numeric:tabular-nums; align-items:center; }
+.cc-hist .r .v{ text-align:right; font-weight:700; }
+
 /* Conteo discreto */
 .ct-wrap{ max-width:460px; margin:0 auto; background:#0A0E0C; color:#6F7A74; border-radius:22px; padding:18px; border:1px solid #1A221E; }
 .ct-screen{ display:flex; justify-content:space-between; align-items:flex-end; padding:6px 6px 14px; user-select:none; -webkit-user-select:none; touch-action:none; cursor:pointer; }
@@ -431,6 +460,7 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
       <p class="small" id="sync" style="margin-top:6px"></p>
     </div>
     <nav class="tabs" role="tablist" aria-label="Juego">
+      <a class="tab" role="tab" data-tab="cont" href="#cont">Contador</a>
       <a class="tab" role="tab" data-tab="blackjack" href="#blackjack">Blackjack</a>
       <a class="tab" role="tab" data-tab="ruleta" href="#ruleta">Ruleta</a>
       <a class="tab" role="tab" data-tab="conteo" href="#conteo">Conteo</a>
@@ -440,6 +470,11 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
       <a class="tab" role="tab" data-tab="exam" href="#exam">Examen</a>
     </nav>
   </header>
+
+  <!-- ============ CONTADOR ============ -->
+  <section data-view="cont" hidden>
+    <div class="cc" id="ccWrap"></div>
+  </section>
 
   <!-- ============ BLACKJACK ============ -->
   <section data-view="blackjack">
@@ -658,20 +693,42 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzO-EFQQTRpkvwjFuLY4nGFVeIPYpsrVsb8gk4cCNc2_T0qZ7jLrLlWwvyO-6VBZ1FV/exec";
 const online=()=>/^https:\/\/script\.google\.com\//.test(APPS_SCRIPT_URL);
 let queue=Promise.resolve();
+let pending=store.get('pending_ops',[]), flushing=false;
 function setSync(st){
   const el=document.getElementById('sync'); if(!el)return;
+  const n=pending.length, pend=n?` ${n} ${n===1?'cambio pendiente':'cambios pendientes'} de subir.`:'';
   const m={local:['Guardando solo en este dispositivo (falta conectar Google Sheets).','var(--muted)'],
     loading:['Cargando datos de Google Sheets…','var(--muted)'],
+    syncing:['Subiendo cambios a Google Sheets…','var(--muted)'],
     ok:['Conectado a Google Sheets.','var(--green)'],
-    error:['No se pudo conectar con Google Sheets. Los cambios quedan en este dispositivo.','var(--red-ink)']}[st];
+    offline:['Sin conexión: la página funciona igual y guarda todo en este dispositivo.'+pend,'var(--gold)'],
+    error:['No se pudo conectar con Google Sheets. Los cambios quedan en este dispositivo y se subirán solos.'+pend,'var(--red-ink)']}[st];
   el.textContent=m[0]; el.style.color=m[1];
 }
 function send(action,data){
   if(!online())return;
-  queue=queue.then(()=>fetch(APPS_SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},data||{}))})).catch(()=>setSync('error'));
+  pending.push(Object.assign({action},data||{})); store.set('pending_ops',pending);
+  flush();
 }
+async function flush(){
+  if(flushing||!online()) return;
+  if(!navigator.onLine){ setSync('offline'); return; }
+  flushing=true;
+  try{
+    while(pending.length){
+      await fetch(APPS_SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(pending[0])});
+      pending.shift(); store.set('pending_ops',pending);
+    }
+    setSync('ok');
+  }catch(e){ setSync(navigator.onLine?'error':'offline'); }
+  finally{ flushing=false; }
+}
+addEventListener('online',()=>{ flush().then(()=>{ if(!pending.length) loadRemote(); }); });
+addEventListener('offline',()=>setSync('offline'));
 async function loadRemote(){
   if(!online()){ setSync('local'); return; }
+  if(!navigator.onLine){ setSync('offline'); return; }
+  if(pending.length){ setSync('syncing'); await flush(); if(pending.length) return; }
   setSync('loading');
   try{
     const r=await fetch(APPS_SCRIPT_URL+'?t='+Date.now()); const d=await r.json();
@@ -688,13 +745,13 @@ async function loadRemote(){
     if(c.bj_pay){ try{ Object.assign(bj.pay,JSON.parse(c.bj_pay)); store.set('bj_pay',bj.pay); }catch(e){} }
     store.set('bj_h17',bj.h17); store.set('bj_surr',bj.surr); store.set('bj_log',bj.log); store.set('bj_decks',bj.decks); store.set('bj_sess',bj.sess); save();
     renderBJ(); renderAll(); setSync('ok');
-  }catch(e){ setSync('error'); }
+  }catch(e){ setSync(navigator.onLine?'error':'offline'); }
 }
 
 /* ---------- Routing ---------- */
 function route(){
   const h=location.hash.slice(1);
-  const v=['ruleta','conteo','jbj','jru','ent','exam'].includes(h)?h:'blackjack';
+  const v=['ruleta','conteo','jbj','jru','ent','exam','cont'].includes(h)?h:'blackjack';
   document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===v)));
 }
@@ -2345,7 +2402,117 @@ function initEX(){
   renderEX();
 }
 
-route(); initBJ(); initRU(); initCount(); initSB(); initSR(); initTR(); initEX(); loadRemote();
+
+/* =================== CONTADOR DE MESA =================== */
+const cc={start:store.get('cc_start',0),games:store.get('cc_games',[]),bet:store.get('cc_bet',5),stopL:store.get('cc_stopL',50),goal:store.get('cc_goal',50)};
+function saveCC(){ ['start','games','bet','stopL','goal'].forEach(k=>store.set('cc_'+k,cc[k])); }
+const ccBal=()=>cc.start+cc.games.reduce((t,g)=>t+g.net,0);
+function ccStops(){
+  let bal=cc.start, peak=cc.start; cc.games.forEach(g=>{ bal+=g.net; peak=Math.max(peak,bal); });
+  const floor=cc.start*(1-cc.stopL/100), target=cc.start*(1+cc.goal/100);
+  const gain=peak-cc.start;
+  const trail=gain>=cc.start*0.2?cc.start+gain*0.5:null;
+  const stop=trail!==null?Math.max(floor,trail):floor;
+  return {floor,target,peak,trail,stop};
+}
+function ccAdd(net,kind,mult){
+  const b=cc.bet*(mult||1);
+  if(!(b>0)) return;
+  cc.games.push({bet:b,net:+net.toFixed(2),kind,t:Date.now()}); saveCC(); renderCC();
+  if(navigator.vibrate) navigator.vibrate(10);
+}
+function renderCC(){
+  const el=$('#ccWrap');
+  if(!cc.start){
+    el.innerHTML=`<div class="panel"><h2>Contador de mesa</h2><p class="muted small" style="margin:6px 0 14px">Escribe con cuánto entras a la mesa. Luego, en cada juego, marcas cuánto apostaste y si ganaste o perdiste; yo llevo la cuenta.</p>
+      <div class="sess-new"><label class="field"><span>Dinero con el que entras</span><input type="number" id="ccStartIn" min="1" step="1" placeholder="Ej.: 30" inputmode="decimal"></label><button class="btn primary" id="ccGo">Empezar</button></div></div>`;
+    const go=()=>{ const v=+$('#ccStartIn').value; if(!(v>0)){ $('#ccStartIn').focus(); return; } cc.start=v; cc.games=[]; cc.bet=Math.max(1,Math.round(v*0.05)); saveCC(); renderCC(); };
+    $('#ccGo').onclick=go; $('#ccStartIn').onkeydown=e=>{ if(e.key==='Enter') go(); };
+    return;
+  }
+  const G=cc.games, n=G.length, bal=ccBal(), diff=bal-cc.start, p=diff/cc.start;
+  const W=G.filter(g=>g.net>0).length, L=G.filter(g=>g.net<0).length, P=n-W-L;
+  const wag=G.reduce((t,g)=>t+g.bet,0);
+  let streak=0, sk=''; for(let i=n-1;i>=0;i--){ const k=G[i].net>0?'g':G[i].net<0?'p':'e'; if(!sk) sk=k; if(k!==sk) break; streak++; }
+  const S=ccStops(), b=cc.bet;
+  let alert='';
+  if(bal<=0) alert=`<div class="alert bad">Te quedaste sin saldo. Fin de la sesión.</div>`;
+  else if(bal>=S.target) alert=`<div class="alert good">Llegaste a tu meta (${money(S.target)}). Momento recomendado para retirarte con ${signed(diff)}.</div>`;
+  else if(bal<=S.stop&&S.trail!==null) alert=`<div class="alert warn">Devolviste la mitad de lo que llegaste a ganar. Retírate ahora y te vas con ${signed(diff)}.</div>`;
+  else if(bal<=S.floor) alert=`<div class="alert bad">Llegaste a tu límite de pérdida. Retírate: perseguir lo perdido es como se pierde más.</div>`;
+  else if(b>bal) alert=`<div class="alert bad">Tu apuesta es mayor que tu saldo.</div>`;
+  else if(b>bal*0.1) alert=`<div class="alert warn">Estás apostando ${pct(b/bal,0)} de tu saldo; con más de 10 % una racha corta te saca de la mesa.</div>`;
+  el.innerHTML=`<div class="felt" style="display:grid;gap:16px">
+    <div class="cc-bal"><span class="zone-label">Saldo (entraste con ${money(cc.start)})</span>
+      <span class="big">${money(bal)}</span>
+      <span class="chg ${diff>=0?'up':'down'}">${signed(diff)} · ${p>0?'+':''}${pct(p,1)}</span></div>
+    <div class="cc-stats">
+      <div><b>${n}</b><span>Juegos</span></div>
+      <div><b>${W}</b><span>Ganados</span></div>
+      <div><b>${L}</b><span>Perdidos</span></div>
+      <div><b>${n?pct(W/n,0):'—'}</b><span>Ganas</span></div>
+    </div>
+    ${alert}
+    <div class="cc-bet"><span class="zone-label">¿Cuánto apuestas?</span>
+      <div class="amt"><button class="fbtn" data-cb="-1" aria-label="Bajar 1">−</button><input type="number" id="ccBet" min="0.5" step="0.5" inputmode="decimal" value="${b}" aria-label="Apuesta"><button class="fbtn" data-cb="1" aria-label="Subir 1">+</button></div>
+      <div class="chiprow">${[1,2,5,10,25].map(v=>`<button class="pchip ${chipCls(v)}" data-cset="${v}" aria-label="Apostar ${money(v)}">${v}</button>`).join('')}<button class="fbtn" data-cx="2">×2</button><button class="fbtn" data-cx="0.5">½</button></div>
+    </div>
+    <div class="cc-res">
+      <button class="rb win" data-cr="w">Gané<small>${signed(b)}</small></button>
+      <button class="rb lose" data-cr="l">Perdí<small>${signed(-b)}</small></button>
+      <button class="rb win" data-cr="bj">Gané 3:2<small>${signed(b*1.5)}</small></button>
+      <button class="rb lose" data-cr="dl">Perdí doblada<small>${signed(-2*b)}</small></button>
+      <button class="rb win" data-cr="dw">Gané doblada<small>${signed(2*b)}</small></button>
+      <button class="rb" data-cr="e">Empaté<small>$0</small></button>
+    </div>
+    <div class="cc-other"><span class="small" style="color:var(--felt-muted)">Gané otra cantidad (neto):</span><input type="number" id="ccOther" step="0.5" inputmode="decimal" placeholder="Ej.: 35"><button class="fbtn" id="ccOtherBtn">Anotar</button></div>
+    <div class="board-tools" style="margin-top:0"><button class="fbtn" id="ccUndo"${n?'':' disabled'}>Deshacer último</button><button class="fbtn" id="ccReset">Reiniciar contador</button></div>
+  </div>
+  <div class="panel">
+    <h2>Stop recomendado</h2>
+    <div class="kv" style="margin-top:8px">
+      <span>Retírate si bajas a</span><span class="v down">${money(S.stop)}</span>
+      <span>Retírate si llegas a</span><span class="v up">${money(S.target)}</span>
+      <span>Lo máximo que llegaste a tener</span><span class="v">${money(S.peak)}</span>
+    </div>
+    <p class="muted small" style="margin-top:10px">${S.trail!==null?`Como ya llegaste a ganar ${money(S.peak-cc.start)}, el stop subió para proteger la mitad de esa ganancia.`:`Cuando ganes 20 % o más, el stop sube solo para proteger la mitad de lo ganado.`} Apuesta sugerida: entre ${money(Math.max(0.5,cc.start*0.02))} y ${money(Math.max(1,cc.start*0.05))} por juego (2 a 5 % de lo que entraste).</p>
+    <div class="fields" style="margin-top:12px">
+      <label class="field"><span>Límite de pérdida (% de lo que entraste)</span><input type="number" id="ccStopL" min="5" max="100" step="5" value="${cc.stopL}"></label>
+      <label class="field"><span>Meta de ganancia (%)</span><input type="number" id="ccGoal" min="5" max="500" step="5" value="${cc.goal}"></label>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Resumen</h2>
+    <div class="kv" style="margin-top:8px">
+      <span>Ganados / empatados / perdidos</span><span class="v">${W} / ${P} / ${L}</span>
+      <span>Racha actual</span><span class="v">${n?`${streak} ${sk==='g'?(streak===1?'ganado':'ganados'):sk==='p'?(streak===1?'perdido':'perdidos'):(streak===1?'empate':'empates')}`:'—'}</span>
+      <span>Total apostado</span><span class="v">${money(wag)}</span>
+      <span>Resultado sobre lo apostado</span><span class="v">${wag?(diff>0?'+':'')+pct(diff/wag,1):'—'}</span>
+    </div>
+    ${n?`<h3>Últimos juegos</h3><div class="cc-hist">${G.slice(-12).map((g,i,a)=>({g,k:n-a.length+i+1})).reverse().map(({g,k})=>`<div class="r"><span class="muted">#${k}</span><span>${g.kind}</span><span class="muted">apuesta ${money(g.bet)}</span><span class="v ${g.net>0?'up':g.net<0?'down':''}">${signed(g.net)}</span></div>`).join('')}</div>`:''}
+  </div>`;
+}
+function initCC(){
+  $('#ccWrap').addEventListener('click',e=>{
+    const t=e.target.closest('button'); if(!t) return;
+    if(t.dataset.cb){ cc.bet=Math.max(0.5,+(cc.bet+(+t.dataset.cb)).toFixed(2)); saveCC(); renderCC(); return; }
+    if(t.dataset.cset){ cc.bet=+t.dataset.cset; saveCC(); renderCC(); return; }
+    if(t.dataset.cx){ cc.bet=Math.max(0.5,Math.round(cc.bet*(+t.dataset.cx)*2)/2); saveCC(); renderCC(); return; }
+    if(t.dataset.cr){ const b=cc.bet, m={w:[b,'Gané'],l:[-b,'Perdí'],bj:[b*1.5,'Blackjack 3:2'],dl:[-2*b,'Perdí doblada'],dw:[2*b,'Gané doblada'],e:[0,'Empate']}[t.dataset.cr]; ccAdd(m[0],m[1],t.dataset.cr==='dl'||t.dataset.cr==='dw'?2:1); return; }
+    if(t.id==='ccOtherBtn'){ const v=+$('#ccOther').value; if($('#ccOther').value===''||isNaN(v)){ $('#ccOther').focus(); return; } ccAdd(v,v>0?'Gané (otra cantidad)':v<0?'Perdí (otra cantidad)':'Empate'); return; }
+    if(t.id==='ccUndo'){ cc.games.pop(); saveCC(); renderCC(); return; }
+    if(t.id==='ccReset'){ if(!confirm('¿Reiniciar el contador? Se borran los juegos de esta sesión.'))return; cc.start=0; cc.games=[]; saveCC(); renderCC(); return; }
+  });
+  $('#ccWrap').addEventListener('change',e=>{
+    if(e.target.id==='ccBet'){ cc.bet=Math.max(0.5,+e.target.value||cc.bet); saveCC(); renderCC(); }
+    if(e.target.id==='ccStopL'){ cc.stopL=Math.min(100,Math.max(5,+e.target.value||50)); saveCC(); renderCC(); }
+    if(e.target.id==='ccGoal'){ cc.goal=Math.min(500,Math.max(5,+e.target.value||50)); saveCC(); renderCC(); }
+  });
+  renderCC();
+}
+
+route(); initBJ(); initRU(); initCount(); initSB(); initSR(); initTR(); initEX(); initCC(); loadRemote();
+if('serviceWorker' in navigator&&location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 })();
 </script>
 </body>
