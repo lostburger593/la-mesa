@@ -429,7 +429,7 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
 .cc-bar .betline input{ width:96px; height:42px; text-align:center; font-family:"Young Serif", Georgia, serif; font-size:22px; }
 .cc-bar .step{ width:42px; height:42px; border-radius:12px; border:1px solid var(--line); background:var(--surface2); font-size:20px; font-weight:700; color:var(--ink); }
 .cc-main{ display:grid; grid-template-columns:1.15fr 1.15fr .8fr; gap:8px; }
-.cc-main button{ min-height:66px; padding:6px 2px; border-radius:14px; border:0; font-weight:700; font-size:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#fff; }
+.cc-main button{ min-height:60px; padding:6px 2px; border-radius:14px; border:0; font-weight:700; font-size:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#fff; }
 .cc-main button small{ font-size:13px; font-weight:600; opacity:.9; font-variant-numeric:tabular-nums; }
 .cc-main .w{ background:var(--green); } .cc-main .l{ background:#B3261E; } .cc-main .e{ background:var(--muted); }
 .cc-sub{ display:flex; gap:6px; }
@@ -447,6 +447,13 @@ nav.tabs{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
 .sess-list .r{ display:grid; grid-template-columns:1fr auto auto; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:14px; font-variant-numeric:tabular-nums; }
 .sess-list .v{ text-align:right; font-weight:700; }
 @media (max-width:600px){ .qk .ranks{ grid-template-columns:repeat(5,minmax(0,1fr)); } }
+
+.cc-tiles{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+.cc-tiles::-webkit-scrollbar{ display:none; }
+.cc-tile{ flex:0 0 auto; min-width:64px; background:rgba(0,0,0,.22); border-radius:10px; padding:6px 8px; display:flex; flex-direction:column; align-items:center; gap:1px; font-variant-numeric:tabular-nums; }
+.cc-tile b{ font-size:18px; } .cc-tile span{ font-size:12.5px; color:#AEB8B3; }
+.cc-tile .gw{ color:#7FE0A5; } .cc-tile .gl{ color:#F7928A; } .cc-tile .ge{ color:#C8D1CC; }
+.cc-tile:first-child{ outline:2px solid rgba(238,246,241,.5); }
 
 /* Conteo discreto */
 .ct-wrap{ max-width:460px; margin:0 auto; background:#0A0E0C; color:#6F7A74; border-radius:22px; padding:18px; border:1px solid #1A221E; }
@@ -2529,13 +2536,13 @@ function renderCCBar(){
     ${cc.side.pair?`<div class="ln"><span>Par</span><div class="opts">${[['no','No'],['mix','Mixto'],['col','Color'],['perf','Perfecto']].map(([k,l])=>`<button data-cpt="${k}" aria-pressed="${cc.pt===k}">${l}</button>`).join('')}</div></div>`:''}
   </div>`:'';
   const sdTxt=hasS?ccSideNet().d:'';
-  bar.innerHTML=`<div class="in">${sr}${hasS?`<p class="small" style="text-align:center;margin:0;color:var(--muted)">Comodines: ${sdTxt} → ${signed(sn)}</p>`:''}
+  bar.innerHTML=`<div class="in">${sr}
     <div class="betline"><span class="small muted">Apuesta</span><button class="step" data-cb="-1" aria-label="Bajar 1">−</button><input type="number" id="ccBet" min="0.5" step="0.5" inputmode="decimal" value="${b}" aria-label="Apuesta"><button class="step" data-cb="1" aria-label="Subir 1">+</button></div>
     ${m==='o'?`<div class="cc-otherline"><input type="number" id="ccOther" step="0.5" inputmode="decimal" placeholder="Neto: 35 o -12"><button class="btn primary" id="ccOtherBtn">Anotar</button></div>`:
     `<div class="cc-main">
-      <button class="w" data-cr="w">${m==='bj'?'Blackjack':'Gané'}${lbl(mw,W)}</button>
-      <button class="l" data-cr="l"${m==='bj'?' disabled style="opacity:.35"':''}>Perdí${lbl(ml,L)}</button>
-      <button class="e" data-cr="e">Empaté${lbl(0,sn)}</button>
+      <button class="w" data-cr="w">${m==='bj'?'Blackjack':'Gané'}</button>
+      <button class="l" data-cr="l"${m==='bj'?' disabled style="opacity:.35"':''}>Perdí</button>
+      <button class="e" data-cr="e">Empaté</button>
     </div>`}
     <div class="cc-sub">
       <button data-cm="d" aria-pressed="${m==='d'}">Doblé ×2</button>
@@ -2573,7 +2580,7 @@ function renderCC(){
       <div><b>${n}</b><span>Juegos</span></div><div><b>${W}</b><span>Ganados</span></div>
       <div><b>${L}</b><span>Perdidos</span></div><div><b>${n?pct(W/n,0):'—'}</b><span>Ganas</span></div>
     </div>
-    ${cc.last&&n?`<div class="verdict-box" style="background:rgba(0,0,0,.22);color:var(--felt-ink)">Último juego: ${cc.last}</div>`:''}
+    ${n?`<div class="cc-tiles">${(()=>{ let bal=cc.start; const rows=G.map((g,i)=>{ bal+=g.net; return {g,bal,k:i+1}; }); return rows.slice(-8).reverse().map(({g,bal,k})=>`<div class="cc-tile"><b class="${g.net>0?'gw':g.net<0?'gl':'ge'}">${signed(g.net)}</b><span>${money(bal)}</span></div>`).join(''); })()}</div>`:''}
     ${alert}
     <div class="kv" style="color:var(--felt-ink)">
       <span>Retírate si bajas a</span><span class="v" style="color:#F7AEA6">${money(S.stop)}</span>
@@ -2602,7 +2609,7 @@ function renderCC(){
       ${G.some(g=>g.side)?`<span>Juego principal</span><span class="v">${signed(G.reduce((t,g)=>t+(g.main!==undefined?g.main:g.net),0))}</span><span>Comodines</span><span class="v">${signed(G.reduce((t,g)=>t+(g.side||0),0))}</span>`:''}
     </div>
     ${G.some(g=>g.side)?`<p class="muted small" style="margin-top:8px">Los comodines le dejan a la casa bastante más que el juego principal; revisa en la pestaña Blackjack cuánto deja cada uno con los pagos de tu mesa.</p>`:''}
-    ${n?`<h3>Últimos juegos</h3><div class="cc-hist">${G.slice(-12).map((g,i,a)=>({g,k:n-a.length+i+1})).reverse().map(({g,k})=>`<div class="r"><span class="muted">#${k}</span><span>${g.kind}${g.sd?`<br><span class="muted small">Mano ${signed(g.main)}. ${g.sd}</span>`:''}</span><span class="muted">${money(g.bet)}</span><span class="v ${g.net>0?'up':g.net<0?'down':''}">${signed(g.net)}</span></div>`).join('')}</div>`:''}
+
   </div>
   ${sessionsHTML()}`;
   renderCCBar();
