@@ -464,6 +464,13 @@ header.top{ align-items:center; }
 .ui-box .switch{ padding:8px 0; border-bottom:1px solid var(--line); }
 @media (min-width:700px){ .ui-modal{ align-items:center; } }
 
+.cc-rt{ display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+.cc-rt::-webkit-scrollbar{ display:none; }
+.cc-rt button{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; border:1px solid var(--line); background:var(--surface2); color:var(--ink); border-radius:10px; padding:5px 10px; font-weight:700; font-size:13.5px; }
+.cc-rt button small{ font-weight:600; font-size:11.5px; color:var(--muted); }
+.cc-rt button[aria-pressed="true"]{ background:var(--felt); color:var(--felt-ink); border-color:var(--felt); }
+.cc-rt button[aria-pressed="true"] small{ color:var(--felt-muted); }
+
 /* Conteo discreto */
 .ct-wrap{ max-width:460px; margin:0 auto; background:#0A0E0C; color:#6F7A74; border-radius:22px; padding:18px; border:1px solid #1A221E; }
 .ct-screen{ display:flex; justify-content:space-between; align-items:flex-end; padding:6px 6px 14px; user-select:none; -webkit-user-select:none; touch-action:none; cursor:pointer; }
@@ -2491,8 +2498,8 @@ function initEX(){
 
 /* =================== CONTADOR DE MESA =================== */
 const cc={start:store.get('cc_start',0),games:store.get('cc_games',[]),bet:store.get('cc_bet',5),stopL:store.get('cc_stopL',50),goal:store.get('cc_goal',50),
-  t0:store.get('cc_t0',0),side:store.get('cc_side',{over:0,under:0,exact:0,pair:0}),sum:null,pt:'no',game:store.get('cc_game','Blackjack'),sessions:store.get('cc_sessions',[]),mode:'',slide:0,qk:{a:null,b:null,d:null},tab:'hard'};
-function saveCC(){ ['start','games','bet','stopL','goal','t0','game','sessions','side'].forEach(k=>store.set('cc_'+k,cc[k])); }
+  t0:store.get('cc_t0',0),rtype:store.get('cc_rtype','sencilla'),side:store.get('cc_side',{over:0,under:0,exact:0,pair:0}),sum:null,pt:'no',game:store.get('cc_game','Blackjack'),sessions:store.get('cc_sessions',[]),mode:'',slide:0,qk:{a:null,b:null,d:null},tab:'hard'};
+function saveCC(){ ['start','games','bet','stopL','goal','t0','game','sessions','side','rtype'].forEach(k=>store.set('cc_'+k,cc[k])); }
 const ccBal=()=>cc.start+cc.games.reduce((t,g)=>t+g.net,0);
 function ccStops(){
   let bal=cc.start, peak=cc.start; cc.games.forEach(g=>{ bal+=g.net; peak=Math.max(peak,bal); });
@@ -2500,7 +2507,9 @@ function ccStops(){
   const trail=gain>=cc.start*0.2?cc.start+gain*0.5:null;
   return {floor,target,peak,trail,stop:trail!==null?Math.max(floor,trail):floor};
 }
-const ccSideTot=()=>cc.side.over+cc.side.under+cc.side.exact+cc.side.pair;
+const ccSideTot=()=>cc.game==='Blackjack'?cc.side.over+cc.side.under+cc.side.exact+cc.side.pair:0;
+const RT=[['pleno','Pleno',35],['caballo','Caballo',17],['calle','Calle',11],['cuadro','Cuadro',8],['linea','Línea',5],['docena','Docena',2],['columna','Columna',2],['sencilla','Rojo/negro, par/impar, mitades',1]];
+const rtOf=k=>RT.find(x=>x[0]===k)||RT[7];
 const ccSumOn=()=>cc.side.over+cc.side.under+cc.side.exact>0;
 function ccSideNet(){
   const S=cc.side, y=bj.pay; let n=0, d=[];
@@ -2565,6 +2574,19 @@ function renderCCBar(){
     ${cc.side.pair?`<div class="ln"><span>Par</span><div class="opts">${[['no','No'],['mix','Mixto'],['col','Color'],['perf','Perfecto']].map(([k,l])=>`<button data-cpt="${k}" aria-pressed="${cc.pt===k}">${l}</button>`).join('')}</div></div>`:''}
   </div>`:'';
   const sdTxt=hasS?ccSideNet().d:'';
+  if(cc.game==='Ruleta'){
+    const R=rtOf(cc.rtype);
+    bar.innerHTML=`<div class="in">
+      <div class="cc-rt">${RT.map(([k,l,p])=>`<button data-crt="${k}" aria-pressed="${cc.rtype===k}">${k==='sencilla'?'Sencilla':l}<small>${p} a 1</small></button>`).join('')}</div>
+      <div class="betline"><span class="small muted">Ficha</span><button class="step" data-cb="-1" aria-label="Bajar 1">−</button><input type="number" id="ccBet" min="0.5" step="0.5" inputmode="decimal" value="${b}" aria-label="Ficha"><button class="step" data-cb="1" aria-label="Subir 1">+</button></div>
+      ${m==='o'?`<div class="cc-otherline"><input type="number" id="ccOther" step="0.5" inputmode="decimal" placeholder="Neto del giro: 35 o -12"><button class="btn primary" id="ccOtherBtn">Anotar</button></div>`:
+      `<div class="cc-main"><button class="w" data-cr="w">Gané</button><button class="l" data-cr="l">Perdí</button><button class="e" data-cm="o">Otra</button></div>`}
+      <p class="small" style="text-align:center;margin:0;color:var(--muted)">${R[1]}: si ganas cobras ${signed(b*R[2])}${m==='o'?'. Toca “Otra” otra vez para volver.':'. Varias fichas en un giro: usa “Otra”.'}</p>
+    </div>`;
+    if(m==='o') setTimeout(()=>{ const i=$('#ccOther'); if(i) i.focus(); },30);
+    return;
+  }
+  const isBJ=cc.game==='Blackjack';
   bar.innerHTML=`<div class="in">${sr}
     <div class="betline"><span class="small muted">Apuesta</span><button class="step" data-cb="-1" aria-label="Bajar 1">−</button><input type="number" id="ccBet" min="0.5" step="0.5" inputmode="decimal" value="${b}" aria-label="Apuesta"><button class="step" data-cb="1" aria-label="Subir 1">+</button></div>
     ${m==='o'?`<div class="cc-otherline"><input type="number" id="ccOther" step="0.5" inputmode="decimal" placeholder="Neto: 35 o -12"><button class="btn primary" id="ccOtherBtn">Anotar</button></div>`:
@@ -2574,8 +2596,8 @@ function renderCCBar(){
       <button class="e" data-cr="e">Empaté</button>
     </div>`}
     <div class="cc-sub">
-      <button data-cm="d" aria-pressed="${m==='d'}">Doblé ×2</button>
-      <button data-cm="bj" aria-pressed="${m==='bj'}">Blackjack 3:2</button>
+      ${isBJ?`<button data-cm="d" aria-pressed="${m==='d'}">Doblé ×2</button>
+      <button data-cm="bj" aria-pressed="${m==='bj'}">Blackjack 3:2</button>`:''}
       <button data-cm="o" aria-pressed="${m==='o'}">Otra cantidad</button>
     </div></div>`;
   if(m==='o') setTimeout(()=>{ const i=$('#ccOther'); if(i) i.focus(); },30);
@@ -2615,9 +2637,9 @@ function renderCC(){
       <span>Retírate si bajas a</span><span class="v" style="color:#F7AEA6">${money(S.stop)}</span>
       <span>Retírate si llegas a</span><span class="v" style="color:#A6EBC0">${money(S.target)}</span>
     </div>
-    <div><div class="zone-label" style="text-align:center;margin-bottom:6px">Comodines por juego (0 = no juego)</div>
-      <div class="cc-sides">${[['over','+13'],['under','−13'],['exact','13'],['pair','Par']].map(([k,l])=>`<label>${l}<input type="number" min="0" step="0.5" inputmode="decimal" data-cside="${k}" value="${cc.side[k]||''}" placeholder="0"></label>`).join('')}</div></div>
-    <div class="chiprow"><span class="small" style="color:var(--felt-muted)">Apuesta rápida:</span>${[1,2,5,10,25].map(v=>`<button class="pchip ${chipCls(v)}" data-cset="${v}" aria-label="Apostar ${money(v)}">${v}</button>`).join('')}<button class="fbtn" data-cx="2">×2</button><button class="fbtn" data-cx="0.5">½</button></div>
+    ${cc.game!=='Blackjack'?'':`<div><div class="zone-label" style="text-align:center;margin-bottom:6px">Comodines por juego (0 = no juego)</div>
+      <div class="cc-sides">${[['over','+13'],['under','−13'],['exact','13'],['pair','Par']].map(([k,l])=>`<label>${l}<input type="number" min="0" step="0.5" inputmode="decimal" data-cside="${k}" value="${cc.side[k]||''}" placeholder="0"></label>`).join('')}</div></div>`}
+    <div class="chiprow"><span class="small" style="color:var(--felt-muted)">Apuesta rápida:</span>${(cc.game==='Ruleta'?[0.5,1,5,10,25]:[1,2,5,10,25]).map(v=>`<button class="pchip ${chipCls(v)}" data-cset="${v}" aria-label="Apostar ${money(v)}">${v===0.5?'0,50':v}</button>`).join('')}<button class="fbtn" data-cx="2">×2</button><button class="fbtn" data-cx="0.5">½</button></div>
     <div class="board-tools" style="margin-top:0"><button class="fbtn" id="ccUndo"${n?'':' disabled'}>Deshacer último</button><button class="fbtn" id="ccEnd">Terminar y guardar</button><button class="fbtn" id="ccDiscard">Descartar</button></div>
   </div>
   <div class="panel">
@@ -2695,6 +2717,8 @@ function initCC(){
     const t=e.target.closest('button'); if(!t||t.disabled) return;
     if(t.dataset.cb){ cc.bet=Math.max(0.5,+(cc.bet+(+t.dataset.cb)).toFixed(2)); saveCC(); renderCC(); return; }
     if(t.dataset.cm){ cc.mode=cc.mode===t.dataset.cm?'':t.dataset.cm; renderCCBar(); return; }
+    if(t.dataset.crt){ cc.rtype=t.dataset.crt; cc.mode=''; saveCC(); renderCCBar(); return; }
+    if(t.dataset.cr&&cc.game==='Ruleta'){ const R=rtOf(cc.rtype); return t.dataset.cr==='w'?ccAdd(cc.bet*R[2],'Gané '+R[1].toLowerCase()):ccAdd(-cc.bet,'Perdí '+R[1].toLowerCase()); }
     if(t.dataset.cr){ const b=cc.bet, m=cc.mode;
       if(t.dataset.cr==='e') return ccAdd(0,'Empate',m==='d'?2:1);
       if(m==='bj') return ccAdd(b*1.5,'Blackjack 3:2');
