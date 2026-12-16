@@ -1,5 +1,5 @@
 // La Mesa: funciona sin internet. Cambia VERSION cada vez que subas un index.html nuevo.
-const VERSION = 'la-mesa-v10';
+const VERSION = 'la-mesa-v11';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

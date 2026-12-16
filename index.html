@@ -836,6 +836,7 @@ const ui={hidden:store.get('ui_hidden',[]),gear:store.get('ui_gear',true),plain:
 function applyUI(){
   document.querySelectorAll('.tab').forEach(t=>{ t.hidden=ui.hidden.includes(t.dataset.tab); const def=(UI_TABS.find(([k])=>k===t.dataset.tab)||[])[1]; t.textContent=ui.labels[t.dataset.tab]||def||t.textContent; });
   const nav=document.querySelector('nav.tabs'); if(nav) nav.hidden=UI_TABS.filter(([k])=>!ui.hidden.includes(k)).length<2;
+  const cd=document.querySelector('#ccDots [data-go="0"]'); if(cd) cd.textContent=ui.labels.cont||'Contador';
   const g=document.getElementById('gearBtn'); if(g) g.hidden=!ui.gear;
   const t=document.getElementById('appTitle'); if(t) t.textContent=ui.name||'La Mesa';
   ['appSub','appFoot'].forEach(id=>{ const e=document.getElementById(id); if(e) e.hidden=ui.plain; });
