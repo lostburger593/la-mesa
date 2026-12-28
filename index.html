@@ -563,10 +563,30 @@ header.top{ align-items:center; }
 .gstrat table.strat td.cur{ outline:2px solid #fff; }
 .gstrat table.strat td::after{ height:3px !important; }
 .gst-l{ margin-top:4px; font-size:9.5px; color:rgba(255,255,255,.7); text-align:center; }
+.scard{ border-collapse:separate; border-spacing:2px; background:#fff; color:#111; font:800 10px Figtree, sans-serif; border-radius:10px; }
+.scard th,.scard td{ text-align:center; padding:0; height:17px; min-width:22px; border-radius:2px; }
+.scard .sc-t{ background:#111; color:#fff; font-size:13px; letter-spacing:.06em; height:24px; border-radius:6px 6px 2px 2px; }
+.scard .sc-y{ background:#D6D6D6; font-size:9.5px; line-height:1.1; min-width:34px; }
+.scard .sc-d{ background:#D6D6D6; font-size:9.5px; letter-spacing:.08em; }
+.scard .sc-c{ background:#D6D6D6; } .scard .sc-c.on{ background:#111; color:#fff; }
+.scard .sc-r{ background:#D6D6D6; padding:0 4px; white-space:nowrap; }
+.scard tr.on .sc-r{ background:#111; color:#fff; }
+.scard tr.sep th,.scard tr.sep td{ border-bottom:2px solid #111; }
+.scard .cs,.sc-l .cs{ background:#E5534B; } .scard .ch,.sc-l .ch{ background:#fff; box-shadow:inset 0 0 0 1px #ddd; } .scard .cd,.sc-l .cd{ background:#2DB34A; } .scard .csp,.sc-l .csp{ background:#F5E52F; } .scard .csu,.sc-l .csu{ background:#3A9BE8; }
+.scard td.x{ outline:3px solid #111; outline-offset:-1px; position:relative; z-index:1; }
+.sc-l{ margin-top:4px; font:600 10px Figtree, sans-serif; display:flex; flex-wrap:wrap; gap:3px 6px; align-items:center; }
+.sc-l span{ display:inline-block; min-width:18px; padding:1px 4px; border-radius:3px; color:#111; font-weight:800; text-align:center; }
+.scard-wrap{ overflow-x:auto; }
+.scard-wrap .scard{ font-size:12px; } .scard-wrap .scard td,.scard-wrap .scard th{ height:24px; min-width:28px; }
+.scard-wrap .sc-l{ font-size:12px; }
+.gstrat{ padding:4px !important; background:#1b1b1b !important; border-color:#333 !important; }
+.gstrat{ width:max-content; }
+.gstrat .gst-x{ position:sticky; top:2px; float:right; margin:2px 2px -26px 0; z-index:3; background:#111; }
+.gstrat .sc-l{ color:#fff; width:0; min-width:100%; }
 .gnb.on{ background:var(--felt); color:var(--felt-ink); border-color:var(--felt); }
 @media (min-width:720px){ .gstrat table.strat{ font-size:11px; } .gstrat table.strat td{ height:19px; min-width:22px; font-size:10.5px; } .gstrat table.strat th{ font-size:11px; } }
 .grotate{ display:none; }
-@media (orientation:portrait) and (max-width:719px){
+@media (orientation:portrait) and (max-width:719px) and (pointer:coarse){
   .grotate{ display:flex; position:fixed; inset:0; z-index:45; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; text-align:center; color:var(--felt-ink);
     background:radial-gradient(120% 90% at 50% 30%, #23805F 0%, #0C3C2D 100%); }
   .grotate .btn:not(.primary){ color:var(--ink); }
@@ -597,6 +617,39 @@ header.top{ align-items:center; }
   @keyframes gflip{ from{ rotate:y 90deg; } }
   @keyframes gpulse{ to{ box-shadow:0 0 0 7px rgba(124,252,154,.25); } }
 }
+
+/* Curso de conteo */
+.ent-mode{ display:flex; justify-content:center; margin-bottom:12px; }
+.cr-head{ display:grid; gap:8px; }
+.cr-prog{ height:8px; border-radius:4px; background:var(--surface2); overflow:hidden; }
+.cr-prog i{ display:block; height:100%; background:var(--green); border-radius:4px; }
+details.cr-lvl{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:10px; }
+details.cr-lvl summary{ cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; font-family:"Young Serif", Georgia, serif; font-size:19px; }
+details.cr-lvl summary::-webkit-details-marker{ display:none; }
+details.cr-lvl summary span{ font-family:Figtree, sans-serif; font-size:13px; color:var(--muted); font-weight:600; white-space:nowrap; }
+.cr-les{ border-top:1px solid var(--line); padding:14px 0 6px; margin-top:10px; }
+.cr-les h3{ margin:0 0 6px; font-size:17px; display:flex; gap:8px; align-items:center; }
+.cr-les p{ font-size:14.5px; line-height:1.6; margin:6px 0; max-width:70ch; }
+.cr-les ul{ margin:6px 0; padding-left:20px; font-size:14.5px; line-height:1.55; max-width:70ch; }
+.cr-goal{ font-size:13.5px; background:var(--surface2); border-left:3px solid var(--gold); padding:6px 10px; border-radius:0 8px 8px 0; margin:8px 0; max-width:70ch; }
+.cr-ck{ width:22px; height:22px; border-radius:50%; border:2px solid var(--line); display:inline-flex; align-items:center; justify-content:center; font:700 12px Figtree, sans-serif; color:transparent; flex:none; }
+.cr-ck.on{ background:var(--green); border-color:var(--green); color:#fff; }
+.cr-note{ font-size:13.5px; color:var(--red-ink); font-weight:600; }
+.cr-drill{ margin-bottom:12px; }
+.cr-dh{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.cr-dh .meta{ color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums; }
+.cr-stage{ display:flex; justify-content:center; gap:14px; padding:18px 0 10px; min-height:150px; align-items:center; user-select:none; -webkit-user-select:none; }
+.cr-stage.tap{ cursor:pointer; }
+.cr-stage .pcard{ margin-left:0; width:86px; height:122px; padding:8px 10px; }
+.cr-stage .pcard .r{ font-size:30px; } .cr-stage .pcard .s{ font-size:36px; }
+.cr-fb{ text-align:center; min-height:24px; font-weight:700; font-size:15px; }
+.cr-fb.ok{ color:var(--green); } .cr-fb.bad{ color:var(--red-ink); }
+.cr-q{ text-align:center; font-size:17px; margin:14px 0 8px; line-height:1.6; }
+.cr-q b{ font-family:"Young Serif", Georgia, serif; font-weight:400; font-size:28px; }
+.cr-opts{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:6px; }
+.cr-opts .btn{ min-width:84px; font-size:16px; padding:10px 14px; }
+.cr-end{ text-align:center; display:grid; gap:8px; justify-items:center; padding:10px 0; }
+.cr-end .big{ font-family:"Young Serif", Georgia, serif; font-size:40px; line-height:1; }
 
 /* Conteo discreto */
 .ct-wrap{ max-width:460px; margin:0 auto; background:#0A0E0C; color:#6F7A74; border-radius:22px; padding:18px; border:1px solid #1A221E; }
@@ -643,7 +696,7 @@ header.top{ align-items:center; }
 .rb:hover{ background:rgba(255,255,255,.16); }
 .rb.win{ background:rgba(60,170,110,.35); border-color:rgba(120,220,160,.6); }
 .rb.lose{ background:rgba(200,60,50,.32); border-color:rgba(240,130,120,.55); }
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
   section[data-view="jbj"]:not([hidden]){ position:fixed; inset:0; z-index:40; background:var(--bg); display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:6px; overflow:hidden;
     padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
   section[data-view="jbj"] .gtop, section[data-view="jbj"] .ru-layout{ display:none; }
@@ -676,7 +729,13 @@ header.top{ align-items:center; }
   .gdealer .gc .r{ font-size:14px; } .gdealer .gc .s{ font-size:17px; }
   .garc{ top:22%; left:35%; width:30%; }
   .gmsg{ display:none; }
-  .gstrat{ top:4px; right:7%; padding:4px 5px; max-height:calc(100% - 8px); }
+  .gstrat{ top:4px; right:5%; padding:3px !important; max-height:calc(100% - 8px); }
+  .gstrat .scard{ font-size:8.5px; border-spacing:1px; }
+  .gstrat .scard th,.gstrat .scard td{ height:12px; min-width:19px; }
+  .gstrat .scard .sc-t{ font-size:10px; height:16px; }
+  .gstrat .scard .sc-y,.gstrat .scard .sc-d{ font-size:7.5px; min-width:26px; }
+  .gstrat .sc-l{ font-size:8.5px; }
+  .gstrat .gst-x{ width:20px; height:20px; font-size:10px; margin-bottom:-20px; }
   .gstrat table.strat{ font-size:9px; } .gstrat table.strat th{ font-size:9px; }
   .gstrat table.strat td{ height:13px; min-width:16px; font-size:8.5px; }
   .gstrat .seg button{ padding:2px 7px; font-size:10.5px; }
@@ -909,6 +968,12 @@ header.top{ align-items:center; }
 
   <!-- ============ ENTRENAR CONTEO ============ -->
   <section data-view="ent" hidden>
+    <div class="ent-mode"><div class="seg" id="entMode" role="group" aria-label="Modo de entrenamiento"><button data-em="curso">Curso paso a paso</button><button data-em="libre">Práctica libre</button></div></div>
+    <div id="entCourse">
+      <div class="panel cr-drill" id="crDrill" hidden></div>
+      <div id="crBody"></div>
+    </div>
+    <div id="entFree">
     <div class="panel" id="trCfg"></div>
     <div class="felt" style="margin-top:14px">
       <div class="sim-dealer" id="trDealer"></div>
@@ -918,6 +983,7 @@ header.top{ align-items:center; }
     <div class="ru-layout">
       <div class="panel" id="trStats"></div>
       <div class="panel" id="trHelp"></div>
+    </div>
     </div>
   </section>
 
@@ -1025,7 +1091,9 @@ function applyUI(){
 let lastView='', prevView='';
 function route(){
   const h=location.hash.slice(1);
-  let v=['ruleta','conteo','jbj','jru','ent','exam','cont'].includes(h)?h:'blackjack';
+  const firstTab=(UI_TABS.find(([k])=>!ui.hidden.includes(k))||['cont'])[0];
+  let v=['ruleta','conteo','jbj','jru','ent','exam','cont','blackjack'].includes(h)?h:firstTab;
+  if(!lastView&&(v==='jbj'||v==='jru')){ v=firstTab; history.replaceState(null,'','#'+v); }
   if(ui.hidden.includes(v)){ const first=UI_TABS.find(([k])=>!ui.hidden.includes(k)); v=first?first[0]:'cont'; if(location.hash!=='#'+v){ history.replaceState(null,'','#'+v); } }
   document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
   if(v==='jbj'&&lastView&&lastView!=='jbj'){ const g=document.getElementById('gTop'); if(g&&g.scrollIntoView) setTimeout(()=>g.scrollIntoView({block:'start'}),0); }
@@ -2171,7 +2239,7 @@ function chipStack(amt){
   for(const d of [100,50,25,10,5,1,0.5]){ while(r>=d-1e-9&&list.length<5){ list.push(d); r=+(r-d).toFixed(2); } }
   return list.map((d,k)=>`<i class="gchip ${chipCls(d)}" style="transform:translateY(${-k*3}px)">${k===list.length-1?gShort(amt):''}</i>`).join('');
 }
-const gMode=()=>matchMedia('(orientation: landscape) and (max-height: 520px)').matches?'phoneL':(innerWidth>=720?'land':'port');
+const gMode=()=>matchMedia('(orientation: landscape) and (max-height: 520px) and (pointer: coarse)').matches?'phoneL':(innerWidth>=720?'land':'port');
 function gSeatPos(i,n){
   const mode=gMode(), land=mode!=='port';
   const span=n<=1?0:Math.min(land?140:160,(land?38:30)*(n-1));
@@ -2195,23 +2263,34 @@ function gMenu(s,i){
   const opts=s.type==='empty'?[['me','Sentarme aquí'],['bot','Poner un bot']]:s.type==='me'?[['empty','Levantarme'],['bot','Dejar un bot']]:[['me','Sentarme aquí'],['empty','Quitar el bot']];
   return `<div class="gmenu">${opts.map(([k,l])=>`<button data-gsetseat="${i}:${k}">${l}</button>`).join('')}</div>`;
 }
+/* Tarjeta de estrategia (formato tarjeta de casino) */
+function stratCard(o){
+  const H=o.h17, R=(b,ov,k)=>(H&&ov[k])||b[k];
+  const conv=c=>({H:'H',S:'S',D:'D',X:'D',P:'SP',U:o.surr?'SUR':'H',V:o.surr?'SUR':'S',W:o.surr?'SUR':'SP'})[c];
+  const cls={S:'cs',H:'ch',D:'cd',SP:'csp',SUR:'csu'};
+  const rows=[['h17','17+',R(HARD,HARD_H17,17)],...[16,15,14,13,12,11,10,9].map(k=>['h'+k,String(k),R(HARD,HARD_H17,k)]),['h8','5-8',R(HARD,HARD_H17,8)],
+    ...[9,8,7,6,5,4,3,2].map(k=>['s'+k,'A,'+k,R(SOFT,SOFT_H17,k)]),
+    ...['A','10','9','8','7','6','5','4','3','2'].map(k=>['p'+k,k+','+k,R(PAIRS,PAIRS_H17,k)])];
+  const cur=o.cur||{}, sep={h8:1,s2:1};
+  let h=`<table class="scard"><thead><tr><th class="sc-t" colspan="11">ESTRATEGIA BÁSICA</th></tr>
+    <tr><th class="sc-y" rowspan="2">TU<br>MANO</th><th class="sc-d" colspan="10">CARTA DEL CRUPIER</th></tr>
+    <tr>${COLS.map((c,i)=>`<th class="sc-c${cur.col===i?' on':''}">${c}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(([id,lab,code])=>{
+    const on=cur.row===id;
+    h+=`<tr class="${on?'on':''}${sep[id]?' sep':''}"${on?' data-cur="1"':''}><th class="sc-r">${lab}</th>`+[...code].map((c,i)=>{ const v=conv(c); return `<td class="${cls[v]}${on&&cur.col===i?' x':''}">${v}</td>`; }).join('')+'</tr>';
+  });
+  return h+`</tbody></table><div class="sc-l"><span class="cs">S</span> Plantarse <span class="ch">H</span> Pedir <span class="cd">D</span> Doblar <span class="csp">SP</span> Dividir${o.surr?' <span class="csu">SUR</span> Rendirse':''}</div>`;
+}
+function stratCur(ad){
+  if(!ad) return null;
+  const row=ad.table==='pairs'?'p'+ad.key:ad.table==='soft'?'s'+ad.key:'h'+(ad.key>=17?17:ad.key<=8?8:ad.key);
+  return {row,col:COLS.indexOf(ad.d)};
+}
+function scrollStrat(box){ if(!box) return; const r=box.querySelector('[data-cur]'); if(r) box.scrollTop=Math.max(0,r.offsetTop-box.clientHeight/2+r.offsetHeight); }
 function gStratHTML(){
-  let a={state:'x'};
-  if(sb.phase==='play'&&sb.turn){ const {seat,hand}=sbCur(); if(seat.type==='me'){ const ad=sbAdvice(seat,hand,false); if(ad&&(ad.table!=='soft'||(ad.key>=2&&ad.key<=9))) a={state:'ok',table:ad.table,key:ad.key,col:COLS.indexOf(ad.d)}; } }
-  const tab=sb.tblTab==='auto'?(a.state==='ok'?a.table:'hard'):sb.tblTab;
-  const H17=sb.cfg.h17, row=(base,over)=>k=>(H17&&over[k])||base[k];
-  const old=bj.surr; bj.surr=sb.cfg.surr;
-  let t;
-  try{
-    if(tab==='soft') t=tableHTML('soft',[2,3,4,5,6,7,8,9],k=>`A,${k}`,row(SOFT,SOFT_H17),a);
-    else if(tab==='pairs') t=tableHTML('pairs',['A','10','9','8','7','6','5','4','3','2'],k=>`${k},${k}`,row(PAIRS,PAIRS_H17),a);
-    else t=tableHTML('hard',[8,9,10,11,12,13,14,15,16,17,18],k=>k===8?'5–8':k===18?'18+':k,row(HARD,HARD_H17),a);
-  } finally { bj.surr=old; }
-  return `<div class="gstrat" role="dialog" aria-label="Tabla de estrategia">
-    <div class="gst-h"><div class="seg" role="group" aria-label="Tipo de mano">${[['hard','Duras'],['soft','Blandas'],['pairs','Pares']].map(([k,l])=>`<button data-gtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div><button class="gst-x" data-gtbl aria-label="Cerrar la tabla">✕</button></div>
-    <table class="strat">${t}</table>
-    <div class="gst-l">+ pedir · = plantarse · ×2 doblar · ⇆ dividir${sb.cfg.surr?' · R rendirse':''}</div>
-  </div>`;
+  let cur=null;
+  if(sb.phase==='play'&&sb.turn){ const {seat,hand}=sbCur(); if(seat.type==='me'){ const ad=sbAdvice(seat,hand,false); if(ad&&(ad.table!=='soft'||(ad.key>=2&&ad.key<=9))) cur=stratCur(ad); } }
+  return `<div class="gstrat" role="dialog" aria-label="Tarjeta de estrategia"><button class="gst-x" data-gtbl aria-label="Cerrar la tarjeta">✕</button>${stratCard({h17:sb.cfg.h17,surr:sb.cfg.surr,cur})}</div>`;
 }
 function renderGTable(){
   const n=sb.seats.length, betting=(sb.phase==='bet'||sb.phase==='done')&&!sb.busy;
@@ -2280,6 +2359,7 @@ function renderGTable(){
     <div class="gtip">${sb.advHTML||''}</div>
     ${sb.showTbl?gStratHTML():''}
     ${seats}`;
+  scrollStrat(document.querySelector('#gTable .gstrat'));
 }
 function countTip(){ const tc=sbTC(); return tc>=2?`Conteo real ${sbTCtxt()}: sube a ${money(sbSuggest())}.`:tc<=-1?`Conteo real ${sbTCtxt()}: apuesta el mínimo.`:`Conteo real ${sbTCtxt()}: apuesta ${money(sb.cfg.unit)}.`; }
 function renderGBar(){
@@ -3061,16 +3141,8 @@ function renderQK(){
       const fb={D:'pide',R:'pide'}[sol.main];
       res=`<span class="a" style="color:var(--ink)">${A.name}</span><span class="small muted">${exLabel(ranks)} contra ${q.d==='A'?'as':q.d}. ${exTip(ranks,q.d)}${fb?` Si ya tienes más de dos cartas: ${fb}.`:''}</span>`; }
   }
-  const a={state:'x'};
-  const tabs=[['hard','Duras'],['soft','Blandas'],['pairs','Pares']];
-  let tbl='';
-  if(cc.tab==='hard') tbl=tableHTML('hard',[8,9,10,11,12,13,14,15,16,17,18],k=>k===8?'5–8':k===18?'18+':k,k=>rowOf(HARD,HARD_H17,k),a);
-  if(cc.tab==='soft') tbl=tableHTML('soft',[2,3,4,5,6,7,8,9],k=>`A,${k}`,k=>rowOf(SOFT,SOFT_H17,k),a);
-  if(cc.tab==='pairs') tbl=tableHTML('pairs',['A','10','9','8','7','6','5','4','3','2'],k=>`${k},${k}`,k=>rowOf(PAIRS,PAIRS_H17,k),a);
   $('#ccStrat').innerHTML=`<div class="panel"><h2>Tabla de jugadas</h2>
-    <div class="qk-tabs"><div class="seg" role="group" aria-label="Tipo de mano">${tabs.map(([k,l])=>`<button data-qt="${k}" aria-pressed="${cc.tab===k}">${l}</button>`).join('')}</div></div>
-    <div class="scroll"><table class="strat">${tbl}</table></div>
-    <div class="legend" style="font-size:13px">${[['H','+','Pedir'],['S','=','Plantarse'],['D','×2','Doblar'],['P','⇆','Dividir']].concat(bj.surr?[['R','R','Rendirse']]:[]).map(x=>`<span><span class="k" style="background:var(--c${x[0]})">${x[1]}</span>${x[2]}</span>`).join('')}</div>
+    <div class="scard-wrap">${stratCard({h17:bj.h17,surr:bj.surr})}</div>
     <p class="muted small" style="margin-top:8px">Fila: tu mano. Columna: carta del crupier. Usa las reglas de la pestaña Blackjack (crupier ${bj.h17?'pide':'se planta'} con 17 blando).</p></div>`;
 }
 function ccGoSlide(i){ const sl=$('#ccSlider'); sl.scrollTo({left:i*sl.clientWidth,behavior:'smooth'}); }
@@ -3135,7 +3207,7 @@ function renderUI(){
     <label class="field"><span>Nombre que se muestra arriba</span><input type="text" id="uiName" maxlength="30" placeholder="La Mesa" value="${ui.name.replace(/"/g,'&quot;')}"></label>
     <label class="switch"><span>Ocultar la descripción de la página</span><input type="checkbox" id="uiPlain"${ui.plain?' checked':''}></label>
     <label class="switch"><span>Ocultar el botón de ajustes</span><input type="checkbox" id="uiGear"${ui.gear?'':' checked'}></label>
-    <p class="muted small" style="margin-top:8px">Si ocultas el botón de ajustes, para volver a abrir este panel mantén presionado el título de la página durante 2 segundos.</p>`;
+    <p class="muted small" style="margin-top:8px">Si ocultas el botón de ajustes, para volver a abrir este panel toca el título de la página.</p>`;
 }
 function openUI(){ renderUI(); $('#uiModal').hidden=false; }
 function saveUI(){ store.set('ui_labels',ui.labels); store.set('ui_hidden',ui.hidden); store.set('ui_gear',ui.gear); store.set('ui_plain',ui.plain); store.set('ui_name',ui.name); applyUI(); route(); renderCCBar(); }
@@ -3162,13 +3234,228 @@ function initUI(){
     ui.hidden=b.dataset.uipreset==='all'?[]:UI_TABS.map(([k])=>k).filter(k=>k!=='cont');
     saveUI(); renderUI();
   });
-  const t=$('#appTitle'); let timer=null;
-  const start=()=>{ clearTimeout(timer); timer=setTimeout(openUI,2000); }, stop=()=>clearTimeout(timer);
-  t.addEventListener('pointerdown',start); ['pointerup','pointerleave','pointercancel'].forEach(ev=>t.addEventListener(ev,stop));
-  t.style.userSelect='none'; t.style.webkitUserSelect='none';
+  const t=$('#appTitle');
+  t.addEventListener('click',openUI);
+  t.setAttribute('role','button'); t.setAttribute('tabindex','0'); t.setAttribute('aria-label','Abrir los ajustes de la página');
+  t.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openUI(); } });
+  t.style.cursor='pointer'; t.style.userSelect='none'; t.style.webkitUserSelect='none';
 }
 
-route(); initBJ(); initRU(); initCount(); initSB(); initSR(); initTR(); initEX(); initCC(); initUI(); loadRemote();
+
+/* =================== CURSO DE CONTEO =================== */
+const COURSE=[
+ {lvl:'Nivel 1 · Fundamentos',items:[
+  {id:'why',t:'Por qué funciona contar cartas',b:`<p>En 1962 el matemático Edward Thorp demostró en su libro <i>Beat the Dealer</i> que el blackjack no es un juego de azar puro: las cartas que ya salieron cambian las que quedan en el zapato.</p>
+   <p>Cuando quedan muchas cartas altas (10, J, Q, K y ases), el jugador gana más: sale más blackjack (que paga 3 a 2), los dobles salen mejor y el crupier, obligado a pedir con 12 a 16, se pasa más. Cuando quedan muchas bajas, la ventaja es de la casa.</p>
+   <p>Contar es llevar ese registro para <b>apostar más cuando el zapato te favorece y menos cuando no</b>. Regla práctica: cada punto de conteo real mueve la ventaja cerca de 0,5 % hacia ti. Con estrategia básica empiezas alrededor de −0,5 %, así que la ventaja pasa a ser tuya desde un conteo real de +1 a +2.</p>`},
+  {id:'basic',t:'Domina primero la estrategia básica',b:`<p>Contar no sirve si juegas mal tus manos: la estrategia básica vale más que el conteo. En la mesa tu atención estará en las cartas, así que cada jugada tiene que salirte automática, sin pensar.</p>`,
+   goal:'95 % de aciertos en el Examen respondiendo en menos de 4 segundos.',act:{t:'exam',count:false,label:'Ir al examen'}},
+ ]},
+ {lvl:'Nivel 2 · El sistema Hi-Lo',items:[
+  {id:'values',t:'Los valores de cada carta',b:`<p>El <b>Hi-Lo</b>, presentado por Harvey Dubner en 1963 y difundido por Stanford Wong y otros autores, es el sistema más usado del mundo: sencillo y muy eficaz.</p>
+   <ul><li>Cartas <b>2, 3, 4, 5 y 6</b>: suman <b>+1</b>.</li><li>Cartas <b>7, 8 y 9</b>: valen <b>0</b>.</li><li>Cartas <b>10, J, Q, K y A</b>: restan <b>−1</b>.</li></ul>
+   <p>Es un sistema balanceado: un mazo completo suma 0. Practica hasta que al ver una carta pienses su valor, no su número.</p>`,
+   goal:'40 cartas sin errores, menos de 1 segundo por carta.',act:{t:'drill',d:'cards',label:'Tarjetas relámpago'}},
+  {id:'pairs',t:'Cuenta por parejas',b:`<p>Los contadores no suman carta por carta: miran grupos. Una carta alta y una baja se cancelan (+1 −1 = 0), así que solo cuentas lo que sobra. Una mano de 10 y 5 no cambia nada; una de 4 y 6 suma +2.</p><p>Esta costumbre duplica tu velocidad en la mesa.</p>`,
+   goal:'30 pares sin errores, menos de 1,5 segundos cada uno.',act:{t:'drill',d:'pairs',label:'Practicar pares'}},
+ ]},
+ {lvl:'Nivel 3 · Velocidad',items:[
+  {id:'deck',t:'Mazo contrarreloj',b:`<p>El ejercicio clásico de los contadores: pasar un mazo completo lo más rápido posible. Aquí escondo una carta al azar; al final dime el conteo y sabrás si contaste bien (debe ser el valor contrario al de la carta escondida).</p>`,
+   goal:'Menos de 30 segundos sin error. Los profesionales bajan de 20.',act:{t:'drill',d:'deck',label:'Empezar contrarreloj'}},
+  {id:'table1',t:'Cuenta una ronda real',b:`<p>En la mesa las cartas no salen ordenadas: hay varias manos, pedidos y la carta tapada del crupier, que solo se cuenta cuando la voltea. Empieza con pocos puestos y velocidad media.</p>`,
+   goal:'90 % de aciertos con 3 puestos a velocidad media.',act:{t:'ent',cfg:{decks:6,seats:3,speed:'media',scope:'ronda',askTC:false,clear:false},label:'Practicar con 3 puestos'}},
+  {id:'table7',t:'Mesa llena y rápida',b:`<p>Ahora la mesa completa: 7 puestos y cartas rápidas. Activa “Retirar las cartas al terminar” cuando te sientas seguro, para obligarte a contar mientras salen.</p>`,
+   goal:'95 % de aciertos con 7 puestos a velocidad rápida.',act:{t:'ent',cfg:{decks:6,seats:7,speed:'rapida',scope:'ronda',askTC:false},label:'Practicar con 7 puestos'}},
+ ]},
+ {lvl:'Nivel 4 · Conteo real',items:[
+  {id:'est',t:'Estima los mazos que quedan',b:`<p>En el casino nadie te dice cuántas cartas quedan: se estima mirando la bandeja de descartes. Un mazo apilado mide alrededor de 1,5 cm; compara la altura del descarte y redondea a medio mazo.</p>
+   <p><b>Mazos que quedan = mazos del zapato − mazos en el descarte.</b> Muchos contadores practican en casa apilando mazos reales para entrenar el ojo.</p>`},
+  {id:'tc',t:'Convierte a conteo real',b:`<p>El conteo corriente no basta: +6 con seis mazos por delante es poco, pero +6 con un mazo es muchísimo.</p>
+   <p><b>Conteo real = conteo corriente ÷ mazos que quedan.</b> Para decidir la apuesta se suele truncar, es decir, quitar los decimales: +2,7 cuenta como +2.</p>`,
+   goal:'15 de 15 conversiones correctas.',act:{t:'drill',d:'tc',label:'Practicar conteo real'}},
+  {id:'shoe',t:'Lleva todo el zapato',b:`<p>Ahora lleva el conteo acumulado ronda tras ronda hasta que se baraje, y conviértelo a conteo real cuando te lo pida.</p>`,
+   goal:'95 % de aciertos en el conteo acumulado y en el real.',act:{t:'ent',cfg:{decks:6,seats:5,speed:'media',scope:'zapato',askTC:true},label:'Practicar el zapato'}},
+ ]},
+ {lvl:'Nivel 5 · Apostar con ventaja',items:[
+  {id:'ramp',t:'La rampa de apuestas',b:`<p>La ventaja solo aparece con conteos altos, así que la ganancia viene de apostar más en ellos. Una rampa común:</p>
+   <ul><li>Conteo real +1 o menos: <b>1 unidad</b> (la mínima).</li><li>Desde ahí: <b>conteo real − 1</b> unidades. +2 → 1, +3 → 2, +4 → 3, +5 → 4…</li></ul>
+   <p>Con 6 u 8 mazos hace falta una diferencia amplia entre la apuesta mínima y la máxima (de 1 a 8 o de 1 a 12) para que el conteo valga la pena.</p>`,
+   goal:'12 de 12 apuestas correctas.',act:{t:'drill',d:'bet',label:'Practicar apuestas'}},
+  {id:'bank',t:'Capital y riesgo de ruina',b:`<p>Contar da una ventaja pequeña, alrededor de 1 %, con muchísima variación: puedes estar perdiendo durante cientos de manos aunque juegues perfecto.</p>
+   <p>Por eso los profesionales miden su capital en unidades: con una rampa amplia se habla de varios cientos a mil unidades para que el riesgo de perderlo todo sea bajo, y ajustan la unidad cuando el capital sube o baja. Nunca juegues con dinero que necesitas, y decide tu límite de pérdida antes de sentarte.</p>`},
+  {id:'wong',t:'Entrar y salir de la mesa',b:`<p>Stanford Wong popularizó contar sin jugar: miras una mesa desde atrás, te sientas cuando el conteo real llega a +1 o +2, y te levantas cuando baja de −1. Así evitas jugar con desventaja.</p><p>Por eso se le llama <i>wonging</i>. Muchos casinos no permiten entrar a mitad del zapato, así que averigua la regla de cada mesa.</p>`},
+ ]},
+ {lvl:'Nivel 6 · Jugar según el conteo',items:[
+  {id:'i18',t:'Las 18 ilustres y las 4 fabulosas',b:`<p>Don Schlesinger calculó en <i>Blackjack Attack</i> cuáles cambios a la estrategia básica aportan más según el conteo real. Las más importantes:</p>
+   <ul><li>Seguro con <b>+3</b> o más.</li><li>16 contra 10: plantarse con <b>0</b> o más. 15 contra 10: plantarse con <b>+4</b>.</li><li>10,10 contra 5 y contra 6: dividir con <b>+5</b> y <b>+4</b>.</li><li>10 contra 10 y contra A: doblar con <b>+4</b>. 11 contra A: doblar con <b>+1</b>.</li><li>9 contra 2: doblar con <b>+1</b>. 9 contra 7: doblar con <b>+3</b>.</li><li>12 contra 3 y contra 2: plantarse con <b>+2</b> y <b>+3</b>. 12 contra 4, 5 y 6: pedir con conteo negativo.</li><li>13 contra 2: pedir con <b>−1</b> o menos.</li></ul>
+   <p>Las 4 fabulosas son rendiciones: 14 contra 10 (+3), 15 contra 10 (0), 15 contra 9 (+2) y 15 contra A (+1).</p>`,
+   goal:'95 % en el Examen con ajustes por conteo.',act:{t:'exam',count:true,label:'Examen con conteo'}},
+  {id:'ins',t:'El seguro: la desviación que más vale',b:`<p>Sin contar, el seguro siempre es mala idea. Con conteo real de +3 o más, quedan suficientes cartas de 10 para que el crupier complete blackjack más de un tercio de las veces, y el seguro empieza a ganar dinero.</p>`},
+ ]},
+ {lvl:'Nivel 7 · Nivel profesional',items:[
+  {id:'full',t:'Juega la mesa completa contando',b:`<p>Junta todo: juega con el conteo oculto, decide tu apuesta por el conteo real y usa las desviaciones. Cuando el crupier baraje, activa “Mostrar conteo” en ⚙ Mesa y compara con el tuyo.</p>`,
+   goal:'Tu conteo coincide con el de la página al terminar el zapato.',act:{t:'jbj',count:false,label:'Ir a la mesa'}},
+  {id:'systems',t:'Otros sistemas del mundo',b:`<table class="obs"><thead><tr><th>Sistema</th><th>Autor</th><th>Nivel</th><th>Dificultad</th></tr></thead><tbody>
+   <tr><td>Hi-Lo</td><td>Dubner, Wong</td><td>1</td><td>Baja</td></tr>
+   <tr><td>KO</td><td>Vancura y Fuchs</td><td>1</td><td>Baja: no necesita conteo real</td></tr>
+   <tr><td>Zen</td><td>Arnold Snyder</td><td>2</td><td>Media-alta</td></tr>
+   <tr><td>Omega II</td><td>Bryce Carlson</td><td>2</td><td>Alta</td></tr>
+   <tr><td>Hi-Opt II</td><td>Lance Humble</td><td>2</td><td>Alta: lleva aparte los ases</td></tr>
+   <tr><td>Wong Halves</td><td>Stanford Wong</td><td>3</td><td>Muy alta: usa medios puntos</td></tr></tbody></table>
+   <p>Los sistemas de nivel 2 y 3 son algo más precisos, pero la diferencia real en ganancia es pequeña y se cometen más errores en la mesa. La mayoría de expertos recomienda dominar Hi-Lo a la perfección.</p>
+   <p>Si te cuesta dividir, el <b>KO</b> es la alternativa: el 7 también suma +1, así que el mazo no termina en 0, y se apuesta según el conteo corriente sin convertirlo.</p>`},
+  {id:'cover',t:'Conducta en la mesa',b:`<p>Contar de memoria es legal en la mayoría de países, pero las reglas cambian según el lugar y los casinos son propiedad privada: pueden pedirte que te retires, limitar tus apuestas o barajar antes.</p>
+   <p>Lo que más delata a un contador: subir la apuesta de golpe justo cuando el conteo sube, mirar fijamente todas las cartas y hacer jugadas raras con apuestas grandes. Cambia la apuesta de forma gradual, conversa y no te quedes demasiado tiempo en la misma mesa. Nunca uses el celular ni ningún aparato para contar en la mesa: en muchos lugares eso sí es ilegal.</p>`},
+  {id:'ready',t:'Lista final: ¿estás listo?',b:`<ul><li>Estrategia básica: 99 % en el Examen, en menos de 3 segundos.</li><li>Tarjetas relámpago y pares: sin errores.</li><li>Mazo contrarreloj: menos de 25 segundos sin error.</li><li>Mesa de 7 puestos rápida: 95 % de aciertos.</li><li>Conteo real: instantáneo.</li><li>Desviaciones y seguro: 95 % en el Examen con conteo.</li><li>Capital y límite de pérdida decididos antes de sentarte.</li></ul>
+   <p>Recuerda que incluso jugando perfecto la ventaja es pequeña y las rachas en contra pueden ser largas.</p>`},
+ ]},
+];
+const CR_LESSON={cards:'values',pairs:'pairs',deck:'deck',tc:'tc',bet:'ramp'};
+const cr={done:new Set(store.get('cr_done',[])),best:store.get('cr_best',{}),mode:store.get('ent_mode','curso'),drill:null,note:''};
+function saveCR(){ store.set('cr_done',[...cr.done]); store.set('cr_best',cr.best); store.set('ent_mode',cr.mode); }
+const crCard=()=>({r:FACE[rnd(13)],s:SB_SUITS[rnd(4)]});
+const crVal=c=>HL(sRank(c));
+const fmtS=x=>(x>0?'+':x<0?'−':'')+Math.abs(x);
+function renderEnt(){
+  $('#entCourse').hidden=cr.mode!=='curso'; $('#entFree').hidden=cr.mode!=='libre';
+  document.querySelectorAll('#entMode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.em===cr.mode)));
+}
+function renderCourse(){
+  const all=COURSE.flatMap(l=>l.items), done=all.filter(x=>cr.done.has(x.id)).length;
+  const next=all.find(x=>!cr.done.has(x.id));
+  let h=`<div class="panel cr-head"><h2>Curso de conteo de cartas</h2>
+    <p class="muted small">De cero a nivel profesional con el sistema Hi-Lo, el más usado del mundo. Lee cada lección, practica hasta cumplir la meta y márcala como dominada.</p>
+    <div class="cr-prog" role="img" aria-label="${done} de ${all.length} lecciones"><i style="width:${all.length?done/all.length*100:0}%"></i></div>
+    <span class="small">${done} de ${all.length} lecciones dominadas${next?` · Siguiente: <b>${next.t}</b>`:' · ¡Curso completo!'}</span>
+    ${cr.note?`<span class="cr-note">${cr.note}</span>`:''}</div>`;
+  COURSE.forEach(L=>{
+    const d=L.items.filter(x=>cr.done.has(x.id)).length, open=next&&L.items.includes(next);
+    h+=`<details class="cr-lvl"${open?' open':''}><summary>${L.lvl}<span>${d}/${L.items.length}</span></summary>`+L.items.map(x=>{
+      const ok=cr.done.has(x.id), best=x.id==='deck'&&cr.best.deck?` Tu mejor tiempo: ${num(cr.best.deck,1)} s.`:'';
+      return `<div class="cr-les" id="cr-${x.id}"><h3><span class="cr-ck${ok?' on':''}" aria-hidden="true">✓</span>${x.t}</h3>${x.b}
+        ${x.goal?`<div class="cr-goal"><b>Meta:</b> ${x.goal}${best}</div>`:''}
+        <div class="btns">${x.act?`<button class="btn primary" data-cract="${x.id}">${x.act.label}</button>`:''}<button class="btn" data-crdone="${x.id}">${ok?'Marcar como pendiente':'Marcar como dominada'}</button></div></div>`;
+    }).join('')+'</details>';
+  });
+  $('#crBody').innerHTML=h;
+}
+function crGo(x){
+  const a=x.act; cr.note='';
+  if(a.t==='drill') return crStart(a.d);
+  const tab=a.t, lab=(UI_TABS.find(([k])=>k===tab)||[0,''])[1];
+  if(ui.hidden.includes(tab)){ cr.note=`La pestaña “${ui.labels[tab]||lab}” está oculta. Actívala en los ajustes (toca el título de la página).`; renderCourse(); scrollTo({top:0,behavior:'smooth'}); return; }
+  if(a.t==='ent'){ const deckChange=a.cfg.decks&&a.cfg.decks!==tr.decks; Object.assign(tr,a.cfg); if(deckChange){ tr.shoe=[]; tr.dealt=0; tr.rcShoe=0; } if(a.cfg.scope==='zapato'){ tr.shoe=[]; tr.dealt=0; tr.rcShoe=0; } tr.phase='idle'; saveTR(); cr.mode='libre'; saveCR(); renderEnt(); renderTR(); scrollTo({top:0,behavior:'smooth'}); return; }
+  if(a.t==='exam'){ ex.count=!!a.count; saveEX(); renderEX(); location.hash='#exam'; return; }
+  if(a.t==='jbj'){ sb.cfg.showCount=!!a.count; saveSB(); renderSB(); location.hash='#jbj'; return; }
+}
+/* --- ejercicios --- */
+function crStart(type){
+  const n={cards:40,pairs:30,deck:51,tc:15,bet:12}[type];
+  const d={type,n,i:0,ok:0,times:[],fb:'',fbok:true,phase:'run',t0:performance.now()};
+  if(type==='deck'){ const a=[]; for(const su of SB_SUITS) for(const r of FACE) a.push({r,s:su}); for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } d.hidden=a.pop(); d.deck=a; d.started=0; }
+  cr.drill=d; crNext(); renderDrill();
+  $('#crDrill').hidden=false; $('#crDrill').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function crNext(){
+  const d=cr.drill; d.tq=performance.now();
+  if(d.type==='cards') d.cur=[crCard()];
+  if(d.type==='pairs') d.cur=[crCard(),crCard()];
+  if(d.type==='tc'){ const tot=[6,8][rnd(2)], left=0.5+rnd(tot*2-1)/2, t=-4+rnd(13); d.rc=Math.round(t*left+(rnd(3)-1)); if(d.rc===0) d.rc=rnd(2)?3:-3; d.left=left; d.tot=tot; }
+  if(d.type==='bet'){ d.unit=[5,10,25][rnd(3)]; d.tcq=-2+rnd(10); const right=d.unit*Math.max(1,d.tcq-1); const opts=new Set([right,d.unit,d.unit*Math.max(1,d.tcq),d.unit*Math.max(1,d.tcq+1),d.unit*2]); d.opts=[...opts].slice(0,4); if(!d.opts.includes(right)) d.opts[0]=right; d.opts.sort((a,b)=>a-b); d.right=right; }
+}
+function crAnswer(v){
+  const d=cr.drill; if(!d||d.phase!=='run') return;
+  const dt=(performance.now()-d.tq)/1000; d.times.push(dt);
+  let ok, txt;
+  if(d.type==='cards'||d.type==='pairs'){ const want=d.cur.reduce((t,c)=>t+crVal(c),0); ok=v===want; txt=ok?`Correcto: ${fmtS(want)}`:`Era ${fmtS(want)}: ${d.cur.map(c=>`${c.r} vale ${fmtS(crVal(c))}`).join(', ')}`; }
+  if(d.type==='tc'){ const exact=d.rc/d.left, tr1=Math.trunc(exact), r1=Math.round(exact); ok=v===tr1||v===r1; txt=`${ok?'Correcto':'Era '+fmtS(tr1)}: ${fmtS(d.rc)} ÷ ${num(d.left,1)} = ${num(exact,1)} → ${fmtS(tr1)}`; }
+  if(d.type==='bet'){ ok=v===d.right; txt=ok?`Correcto: ${money(d.right)}`:`Era ${money(d.right)}: ${d.tcq<=1?'con +1 o menos se apuesta 1 unidad':`${fmtS(d.tcq)} − 1 = ${d.tcq-1} unidades de ${money(d.unit)}`}`; }
+  if(ok) d.ok++;
+  d.fb=txt; d.fbok=ok; d.i++;
+  if(d.i>=d.n) crFinish(); else crNext();
+  renderDrill();
+}
+function crFinish(){
+  const d=cr.drill; d.phase='end';
+  const avg=d.times.reduce((a,b)=>a+b,0)/Math.max(1,d.times.length);
+  d.avg=avg;
+  const lim={cards:1,pairs:1.5}[d.type];
+  d.pass=d.ok===d.n&&(!lim||avg<lim);
+  if(d.pass){ cr.done.add(CR_LESSON[d.type]); saveCR(); renderCourse(); }
+}
+function crDeckTap(){
+  const d=cr.drill; if(!d||d.type!=='deck'||d.phase!=='run') return;
+  if(!d.started){ d.started=performance.now(); d.i=0; }
+  else d.i++;
+  if(d.i>=d.deck.length){ d.time=(performance.now()-d.started)/1000; d.phase='ans'; }
+  renderDrill();
+  if(d.phase==='ans') setTimeout(()=>{ const i=$('#crAns'); if(i) i.focus(); },50);
+}
+function crDeckCheck(){
+  const d=cr.drill, i=$('#crAns'); if(i.value===''){ i.focus(); return; }
+  const want=-crVal(d.hidden); d.ok=(+i.value===want)?1:0; d.want=want; d.ans=+i.value; d.phase='end'; d.pass=d.ok&&d.time<30;
+  if(d.ok&&(!cr.best.deck||d.time<cr.best.deck)){ cr.best.deck=+d.time.toFixed(1); }
+  if(d.pass) cr.done.add('deck');
+  saveCR(); renderCourse(); renderDrill();
+}
+function renderDrill(){
+  const d=cr.drill, el=$('#crDrill'); if(!d){ el.hidden=true; return; }
+  const title={cards:'Tarjetas relámpago',pairs:'Pares',deck:'Mazo contrarreloj',tc:'Conteo real',bet:'Rampa de apuestas'}[d.type];
+  const fb=d.fb?`<div class="cr-fb ${d.fbok?'ok':'bad'}">${d.fb}</div>`:'<div class="cr-fb"></div>';
+  let body='';
+  const vbtn=(vals)=>`<div class="gbtns">${vals.map(v=>`<button class="gb ${v>0?'green':v<0?'red':'gray'}" data-crv="${v}"><i>${fmtS(v)}</i></button>`).join('')}</div>`;
+  if(d.phase==='end'){
+    if(d.type==='deck') body=`<div class="cr-end"><span class="big">${num(d.time,1)} s</span><span>${d.ok?`Conteo correcto (${fmtS(d.want)}). La carta escondida era ${d.hidden.r}${d.hidden.s}.`:`Respondiste ${fmtS(d.ans)}; el conteo era ${fmtS(d.want)} (faltaba el ${d.hidden.r}${d.hidden.s}).`}</span>
+      <b class="${d.pass?'up':'down'}">${d.pass?'¡Meta cumplida! Lección dominada.':d.ok?'Bien contado; ahora baja de 30 segundos.':'Sigue practicando: la precisión va antes que la velocidad.'}</b></div>`;
+    else body=`<div class="cr-end"><span class="big">${d.ok} de ${d.n}</span>${d.type==='cards'||d.type==='pairs'?`<span>${num(d.avg,2)} s por respuesta</span>`:''}${fb}
+      <b class="${d.pass?'up':'down'}">${d.pass?'¡Meta cumplida! Lección dominada.':'Aún no llegas a la meta. ¡Otra vez!'}</b></div>`;
+    body+=`<div class="btns" style="justify-content:center"><button class="btn primary" data-crstart="${d.type}">Repetir</button><button class="btn" data-crx>Cerrar</button></div>`;
+  } else if(d.type==='cards'||d.type==='pairs'){
+    body=`<div class="cr-stage">${d.cur.map(bigCard).join('')}</div>${fb}${vbtn(d.type==='cards'?[1,0,-1]:[2,1,0,-1,-2])}`;
+  } else if(d.type==='deck'){
+    if(d.phase==='run') body=!d.started?`<div class="cr-q">Toca la carta (o la barra espaciadora) para pasar a la siguiente lo más rápido que puedas. El tiempo empieza con el primer toque.</div><div class="cr-stage tap" data-crtap><div class="pcard" style="background:repeating-linear-gradient(45deg,#8E1F1F 0 6px,#A92C2C 6px 12px)"></div></div>`
+      :`<div class="cr-stage tap" data-crtap>${bigCard(d.deck[d.i])}</div><div class="cr-q small muted">Carta ${d.i+1} de ${d.deck.length}</div>`;
+    else body=`<div class="cr-q">¡Listo! ${num(d.time,1)} segundos. ¿Cuál es el conteo final?</div>
+      <div class="tr-answer"><div class="stepper"><button data-crstep="-1" aria-label="Restar 1">−</button><input type="number" id="crAns" inputmode="numeric" step="1" aria-label="Conteo final"><button data-crstep="1" aria-label="Sumar 1">+</button></div><button class="btn primary" data-crcheck>Verificar</button></div>`;
+  } else if(d.type==='tc'){
+    body=`<div class="cr-q">Conteo corriente <b>${fmtS(d.rc)}</b><br>Quedan <b>${num(d.left,1)}</b> mazos de ${d.tot}</div>${fb}
+      <div class="tr-answer"><span class="small">¿Conteo real? (truncado)</span><div class="stepper"><button data-crstep="-1" aria-label="Restar 1">−</button><input type="number" id="crAns" inputmode="numeric" step="1" value="0" aria-label="Conteo real"><button data-crstep="1" aria-label="Sumar 1">+</button></div><button class="btn primary" data-crtcok>Responder</button></div>`;
+  } else if(d.type==='bet'){
+    body=`<div class="cr-q">Conteo real <b>${fmtS(d.tcq)}</b><br>Tu unidad: <b>${money(d.unit)}</b></div>${fb}<div class="cr-opts">${d.opts.map(v=>`<button class="btn" data-crbet="${v}">${money(v)}</button>`).join('')}</div>`;
+  }
+  const meta=d.phase==='end'?'':d.type==='deck'?(d.started?'¡Rápido!':''):`${d.i+1} de ${d.n} · ${d.ok} bien`;
+  el.innerHTML=`<div class="cr-dh"><h2>${title}</h2><span class="meta">${meta}</span><button class="btn" data-crx>Cerrar</button></div>${body}`;
+}
+function initCourse(){
+  $('#entMode').addEventListener('click',e=>{ const b=e.target.closest('[data-em]'); if(!b) return; cr.mode=b.dataset.em; saveCR(); renderEnt(); });
+  $('#crBody').addEventListener('click',e=>{
+    const a=e.target.closest('[data-cract]'), dn=e.target.closest('[data-crdone]');
+    const find=id=>COURSE.flatMap(l=>l.items).find(x=>x.id===id);
+    if(a) return crGo(find(a.dataset.cract));
+    if(dn){ const id=dn.dataset.crdone; cr.done.has(id)?cr.done.delete(id):cr.done.add(id); saveCR(); const y=scrollY; renderCourse(); scrollTo(0,y); }
+  });
+  $('#crDrill').addEventListener('click',e=>{
+    const t=e.target.closest('[data-crv],[data-crx],[data-crstart],[data-crtap],[data-crstep],[data-crcheck],[data-crtcok],[data-crbet]'); if(!t) return;
+    if(t.dataset.crv!==undefined) return crAnswer(+t.dataset.crv);
+    if(t.hasAttribute('data-crx')){ cr.drill=null; renderDrill(); return; }
+    if(t.dataset.crstart) return crStart(t.dataset.crstart);
+    if(t.hasAttribute('data-crtap')) return crDeckTap();
+    if(t.dataset.crstep){ const i=$('#crAns'); i.value=String((+i.value||0)+(+t.dataset.crstep)); return; }
+    if(t.hasAttribute('data-crcheck')) return crDeckCheck();
+    if(t.hasAttribute('data-crtcok')){ const i=$('#crAns'); if(i.value==='') return i.focus(); return crAnswer(+i.value); }
+    if(t.dataset.crbet) return crAnswer(+t.dataset.crbet);
+  });
+  addEventListener('keydown',e=>{
+    const d=cr.drill; if(!d||location.hash!=='#ent'||cr.mode!=='curso') return;
+    if(d.type==='deck'&&d.phase==='run'&&(e.key===' '||e.key==='Enter')){ e.preventDefault(); crDeckTap(); }
+    else if(d.type==='deck'&&d.phase==='ans'&&e.key==='Enter'){ e.preventDefault(); crDeckCheck(); }
+    else if(d.type==='tc'&&d.phase==='run'&&e.key==='Enter'){ e.preventDefault(); const i=$('#crAns'); if(i&&i.value!=='') crAnswer(+i.value); }
+    else if(d.type==='cards'&&d.phase==='run'&&['1','0','-','+'].includes(e.key)){ crAnswer(e.key==='0'?0:(e.key==='-'?-1:1)); }
+  });
+  renderEnt(); renderCourse();
+}
+
+route(); initBJ(); initRU(); initCount(); initSB(); initSR(); initTR(); initEX(); initCC(); initUI(); initCourse(); loadRemote();
 if('serviceWorker' in navigator&&location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 })();
 </script>
