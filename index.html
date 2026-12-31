@@ -291,7 +291,7 @@ details.guide p{ font-size:14.5px; margin-top:8px; }
   table.strat{ font-size:12.5px; min-width:300px; } table.strat td{ min-width:22px; height:26px; }
   .pchip{ width:40px; height:40px; }
   .rb{ min-width:76px; padding:8px 10px; }
-  .ct-pad button{ height:104px; }
+  .ct-pad button{ height:min(18vh,120px); }
   .switch{ font-size:14.5px; }
   .seg button{ padding:5px 10px; }
 }
@@ -656,8 +656,8 @@ details.cr-lvl summary span{ font-family:Figtree, sans-serif; font-size:13px; co
 .ct-screen{ display:flex; justify-content:space-between; align-items:flex-end; padding:6px 6px 14px; user-select:none; -webkit-user-select:none; touch-action:none; cursor:pointer; }
 .ct-screen .big{ font-family:"Young Serif", Georgia, serif; font-size:44px; line-height:1; color:#8E9A93; font-variant-numeric:tabular-nums; }
 .ct-screen .lab{ font-size:12px; color:#4E5852; }
-.ct-pad{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-.ct-pad button{ height:120px; border-radius:16px; border:1px solid #1E2823; background:#111714; color:#5E6963; font-size:15px; font-weight:600; }
+.ct-pad{ display:grid; grid-template-columns:1fr; gap:8px; }
+.ct-pad button{ height:120px; width:100%; border-radius:16px; touch-action:manipulation; border:1px solid #1E2823; background:#111714; color:#5E6963; font-size:15px; font-weight:600; }
 .ct-pad button:active{ background:#18201C; }
 .ct-row{ display:flex; gap:8px; margin-top:8px; }
 .ct-row button{ flex:1; height:46px; border-radius:12px; border:1px solid #1E2823; background:#0E1311; color:#56605A; font-weight:600; font-size:14px; }
